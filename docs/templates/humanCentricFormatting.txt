@@ -1,0 +1,88 @@
+Human Centric Formatting
+
+objective
+     write documents that read well as plain text, so a person does not have to decode punctuation
+     before finding the point that matters.
+
+     task: build structure with indentation, not with symbols
+          steps
+               no  #  ##  ###  headings
+               no  ```  code fences
+               no  ---  horizontal rules
+               no  tables, no  >  quotes, no  **  bold, no bullet symbols
+               one level of indent is five spaces
+               a child line sits one level deeper than the line that introduces it
+               tabs and spaces are never mixed in one document
+               stop at three levels, a document that needs a fourth is two documents
+          note:
+               indentation survives copy, paste, email, and any plain text viewer
+               punctuation does not, it turns into noise the moment the renderer changes
+
+     task: name things with spaces
+          steps
+               a space replaces the underscore and the dash
+                    Cline Remote Setup        not  CLINE_REMOTE_SETUP
+                    machine audit             not  machine-audit
+                    repository inventory      not  repo_inventory
+               a literal keeps its exact spelling, it has to still copy and paste
+                    repo names      Simple-express-server
+                    paths           C:\Program Files\GitHub CLI
+                    commands        git push -u origin main
+                    config keys     user.email
+                    urls            https://github.com/OdianoseAnon/PersonalSite
+          note:
+               ask of every name: is this prose or is this a literal
+               prose gets spaces, literals are copied exactly and left alone
+
+     task: carry colour with glyphs, not with markup
+          steps
+               the page is plain text, so colour comes from characters that already render in colour
+               pick one glyph per meaning and reuse it everywhere
+                    ✅  done, verified, working
+                    ❌  missing, broken, blocked
+                    ⚠️  caution, decision waiting
+                    🔒  private or secret
+               a glyph opens the line it marks
+               the words on the line still say what happened, colour never carries meaning alone
+          note:
+               in an editor that colours markdown nothing here needs colouring turned on
+               in a plain text viewer the glyphs and the indent still carry the whole message
+
+     task: expand with a colon
+          steps
+               a line that ends in a full colon introduces the lines under it
+               the colon is the only this expands below marker the format needs
+               deeper lines are indented further, never underlined, never boxed
+          note:
+               the colon does the work that a heading, a table cell, or a bold label used to do
+
+     task: follow the shape
+          steps
+               objective
+                    task
+                         steps
+                         note:
+               one document holds one objective and as many tasks as it needs
+               sibling tasks sit at the same indent, they never interleave
+               a line that ends in a colon always has lines under it
+          note:
+               this file is written in the format it describes
+               worked examples belong in docs/humanexample, which stays empty until one is written
+
+     task: allow one exception, column aligned records
+          steps
+               a list of records may pad its columns with spaces
+               the first column still starts at the level indent, the five space step still holds between levels
+               a record too long for one line continues under its own column, not at the next indent
+               nothing else is allowed to break the five space step
+          note:
+               a column is a fact repeated, a level is a thought nested
+               records line up, sentences indent
+
+     task: keep it honest
+          steps
+               state only what was checked, and say when it was checked
+               a line that has not been verified gets a ⚠️ or a plain label, never a ✅
+               quotes inside a sentence are the only punctuation kept on purpose
+          note:
+               an honest outline of five lines beats a pretty document nobody trusts

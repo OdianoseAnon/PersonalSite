@@ -1,604 +1,460 @@
-# Cline + VS Code → GitHub Remote Setup (Windows)
-
-Step-by-step instructions for installing the software needed so **Cline** (inside VS Code) can
-read, commit, and push to the GitHub remote for this project.
-
-| Item | Value |
-| --- | --- |
-| GitHub account | [`OdianoseAnon`](https://github.com/OdianoseAnon) |
-| Remote repository | `https://github.com/OdianoseAnon/PersonalSite.git` (was empty; first commit `49f1a24` pushed 2026-12-23) |
-| Local workspace | `c:\Users\YMMSW\OneDrive\Documents\Programming files\Projects\PersonalSite` |
-| Shell used by Cline | Windows PowerShell 5.1 (VS Code integrated terminal) |
-| Audit date | 2026-12-23 |
-
----
-
-## 0. Machine audit (what was found before setup)
-
-Checked on the machine on 2026-12-23 with `Get-Command`, `Test-Path`, `cmdkey /list`, `winget search`:
-
-| Requirement | Status | Notes |
-| --- | --- | --- |
-| `winget` | ✅ Present | `C:\Users\YMMSW\AppData\Local\Microsoft\WindowsApps\winget.exe` — used for every install below |
-| `git` | ✅ **Installed 2026-12-23** (was missing at first audit) | `Git 2.56.1.2` at `C:\Program Files\Git\cmd\git.exe`, registered in winget as `Git.Git`. **Not yet on PATH** in the VS Code window that was already open — restart VS Code (Step 4) |
-| `gh` (GitHub CLI) | ❌ **Missing** | Not on `PATH`, not in `C:\Program Files\GitHub CLI` |
-| `node` / `npm` | ❌ **Missing** | Only needed if the site is built with a JS toolchain (Svelte, Vite, etc.) |
-| `python` | ⚠️ Stub only | `...\WindowsApps\python.exe` Microsoft Store alias |
-| PowerShell execution policy | ⚠️ Undefined (defaults to `Restricted`) | Makes VS Code's `shellIntegration.ps1` fail with *"running scripts is disabled on this system"* — which makes Cline report *"Command completion could not be observed"* |
-| SSH keys (`~/.ssh`) | ❌ None | `C:\Users\YMMSW\.ssh` does not exist |
-| Stored GitHub credentials | ✅ Present (found on the 2nd pass) | `cmdkey /list` → `LegacyGeneric:target=git:https://github.com`; `git credential fill` returns username `232438192` and a 40-char `gho_` OAuth token with scopes `read:user`, `repo`, `user:email`, `workflow` (no `read:org`) |
-| `GH_TOKEN` / `GITHUB_TOKEN` env vars | ❌ Unset | No non-interactive token available |
-
-**Consequence (final, 2026-12-23):** Cline has **full working access**. Git for Windows ships Git
-Credential Manager (GCM), which already held a working `git:https://github.com` token, so `git push`
-authenticates non-interactively; the user has additionally completed `gh auth login`, so every `gh`
-command works too. The only thing Cline can never do is *create* a login (no password prompt, no
-browser) — that stays a human step, which is why this document exists.
-
-### Progress log
-
-| Date | Change | Remaining action |
-| --- | --- | --- |
-| 2026-12-23 | **Git 2.56.1.windows.2** at `C:\Program Files\Git\cmd\git.exe`; `C:\Program Files\Git\cmd` is on the **machine** `PATH` | Restart VS Code — the open VS Code process still holds a stale `PATH` (`git` not resolvable inside it) |
-| 2026-12-23 | **GitHub CLI 2.108.0** at `C:\Program Files\GitHub CLI\gh.exe`; `C:\Program Files\GitHub CLI\` appended to the **machine** `PATH` | **Not authenticated.** `gh auth status` → *"You are not logged into any GitHub hosts."* No `%APPDATA%\GitHub CLI` config dir, no `GH_TOKEN`/`GITHUB_TOKEN` at process/user/machine scope, no Credential Manager entry → run **Step 6** |
-| 2026-12-23 | **Python 3.15.3** (Microsoft Store build, `…\AppData\Local\Python\pythoncore-3.15-64\python.exe`) | none |
-| 2026-12-23 | **Node.js v26.15.1 via fnm 1.39.0** (winget id `Schniz.fnm`); binary at `%APPDATA%\fnm\node-versions\v26.15.1\installation\node.exe`. `fnm list` → `* v26.15.1 default` | **Not on `PATH`**: no PowerShell profile exists, so `fnm env` never runs → `node`/`npm` unresolved. See **Appendix A** |
-| 2026-12-23 | `.gitconfig` exists but contains **only** `core.editor` (`code --wait`) | Run **Step 8** (`user.name`, `user.email`, `credential.helper`) |
-| 2026-12-23 | Execution policy still `Undefined` at all scopes (effective `Restricted`) | Run **Step 2** |
-| 2026-12-23 | Remote `OdianoseAnon/PersonalSite` confirmed **empty** (size 0 KB, default branch `main`); the account exposes **19 public repos, 0 private** | First commit + `git push -u origin main` |
-| 2026-12-23 | **VS Code restarted** — `git` → `C:\Program Files\Git\cmd\git.exe` (2.56.1.windows.2) and `gh` → `C:\Program Files\GitHub CLI\gh.exe` (2.108.0) now resolve inside Cline's terminal | — |
-| 2026-12-23 | **Execution policy** fixed: `CurrentUser = RemoteSigned` (`MachinePolicy`/`UserPolicy`/`LocalMachine` remain `Undefined`) | — |
-| 2026-12-23 | **Git identity written** to `C:\Users\YMMSW\.gitconfig`: `user.name=OdianoseAnon`, `user.email=232438192+OdianoseAnon@users.noreply.github.com`, `credential.helper=manager`, `init.defaultBranch=main`, `core.autocrlf=true`, `pull.ff=only` | Change `user.email` if you prefer your verified primary address (public profile email is `null`, so the noreply form was used) |
-| 2026-12-23 | **PowerShell profile created** at `…\OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1` containing the `fnm env --use-on-cd --shell powershell` hook → `node -v` = **v26.15.1**, `npm -v` = **11.21.3** in any new terminal (served from `fnm_multishells`) | — |
-| 2026-12-23 | **Repository initialized**: `git init -b main`, `origin` → `https://github.com/OdianoseAnon/PersonalSite.git`, `.gitignore` added (node_modules/dist/build/.env/*.log, keeps `.vscode/extensions.json`) | — |
-| 2026-12-23 | **First commit `49f1a24` pushed** — `git push -u origin main` → `* [new branch] main -> main`, upstream set. Confirmed on GitHub: 3 files, author **and** committer resolve to `OdianoseAnon` | — |
-| 2026-12-23 | The working credential is the **Credential Manager** entry `git:https://github.com` (`gho_` OAuth token), **not** the `gh` CLI — `gh auth status` still reports *"not logged into any GitHub hosts"* because `gh` never reads GCM | Optional: run **Step 6** (`gh auth login`) if you want `gh repo/pr/issue` commands; `git push/pull/fetch` already work |
-| 2026-12-23 | Authenticated census via that token: **24 owned repos (19 public + 5 private)** + 4 collaborator/org repos = **28 accessible**; API reports `total_private_repos=5`, `plan=free`; token lacks `read:org` so `user/orgs` lists none | See **Appendix B.2** |
-| 2026-12-23 | **`gh auth login` completed by the user** — `gh auth status` → `✓ Logged in to github.com account OdianoseAnon (keyring)`. `%APPDATA%\GitHub CLI\hosts.yml` now exists; scopes `gist`, `read:org`, `repo`, `workflow`; expiring token auto-refreshed by `gh` (access token 2026-12-24T00:39Z, refresh token 2027-06-23T16:39Z) | none — `gh` CLI, `git` HTTPS, and VS Code's GitHub integration all work |
-| 2026-12-23 | Re-listed through the authenticated `gh`: **24 owned (19 public + 5 private)** + 4 collaborator = **28**, no forks, no empty repos, 0 stars; `gh api user/orgs` → **0**, now authoritative because `read:org` is granted | See **Appendix B.2** |
-
----
-
-## 1. Required software
-
-| Software | Why it is needed | Install id (`winget`) | Version available at audit |
-| --- | --- | --- | --- |
-| **Git for Windows** | Provides `git`; bundles Git Credential Manager (GCM) for HTTPS auth | `Git.Git` | `2.56.1.2` |
-| **GitHub CLI (`gh`)** | One-command browser login as `OdianoseAnon`, plus `gh auth setup-git` to wire GCM | `GitHub.cli` | `2.108.0` |
-| **Node.js LTS** *(optional)* | Only if this site needs a build step / dev server | `OpenJS.NodeJS.LTS` | `26.15.1` |
-
----
-
-## 2. Install the software
-
-Open the folder in VS Code first (`File ▸ Open Folder… ▸ PersonalSite`), then open the integrated
-terminal with **Ctrl + `** (backtick). Everything below runs in that PowerShell terminal.
-
-### Step 1 — Install Git for Windows
-
-```powershell
-winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements
-```
-
-- Accept the UAC prompt if Windows asks.
-- `-e` = exact id match, so winget cannot pick a look-alike package.
-
-### Step 2 — Allow PowerShell scripts (CurrentUser scope)
-
-```powershell
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-```
-
-Why: with the default `Restricted` policy, VS Code's terminal hook
-(`…\Microsoft VS Code\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1`)
-refuses to load. Cline then cannot see command output and reports
-`Command completion could not be observed`. `RemoteSigned` allows local scripts, still blocks
-unsigned downloads. This does **not** require admin rights.
-
-### Step 3 — Install GitHub CLI
-
-```powershell
-winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements
-```
-
-`GitHub.cli` resolves to **2.108.0** on this machine's winget source. `winget list --id GitHub.cli`
-should then show `GitHub CLI  GitHub.cli  2.108.0`. The MSI installs to
-`C:\Program Files\GitHub CLI\gh.exe`, so winget will raise a **UAC prompt** — click *Yes*.
-
-<details>
-<summary>Alternative: download and run the MSI by hand</summary>
-
-1. Open <https://github.com/cli/cli/releases/latest>.
-2. Under **Assets**, download `gh_<version>_windows_amd64.msi` (use `_arm64.msi` on ARM64 Windows).
-3. Run the MSI → **Next ▸ Install ▸ Finish** (UAC prompt → *Yes*).
-4. Open a **new** terminal — the installer appends `C:\Program Files\GitHub CLI` to the machine
-   `PATH`, which only new processes see.
-
-Portable zip option (no installer, no admin): grab `gh_<version>_windows_amd64.zip`, extract to
-`C:\Users\YMMSW\AppData\Local\Programs\GitHub CLI`, then add that folder to the **user** `PATH` via
-`System Properties ▸ Environment Variables ▸ User variables ▸ Path ▸ New`.
-
-</details>
-
-Confirm afterwards:
-
-```powershell
-gh --version    # expect: gh version 2.108.x (…)
-```
-
-If `gh` is still "not recognized", the terminal inherited a stale `PATH` — restart VS Code, or
-refresh the current session:
-
-```powershell
-$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-```
-
-### Step 4 — Restart VS Code (required)
-
-Installed binaries only reach a terminal's `PATH` after the process is recreated. **Close every VS
-Code window and reopen the folder.** If you cannot restart, refresh the current session instead:
-
-```powershell
-$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-```
-
-### Step 5 — Verify the installs
-
-```powershell
-git --version      # expect: git version 2.56.x.windows.1
-gh --version       # expect: gh version 2.108.x
-```
-
-*(Optional, only if the site needs a build toolchain)*
-
-```powershell
-winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
-node -v ; npm -v
-```
-
----
-
-## 3. Authenticate as `OdianoseAnon` (interactive — you run this, not Cline)
-
-Cline's terminal is non-interactive: it cannot answer prompts or finish a browser flow. Run this
-step yourself in the VS Code terminal, then tell Cline "auth is done".
-
-### Step 6 — Log in with the GitHub CLI
-
-```powershell
-gh auth login
-```
-
-Answer the prompts exactly like this:
-
-| Prompt | Answer |
-| --- | --- |
-| What account do you want to log into? | `GitHub.com` |
-| What is your preferred protocol for Git operations? | `HTTPS` |
-| Authenticate Git with your GitHub credentials? | `Yes` *(this runs `gh auth setup-git` for you)* |
-| How would you like to authenticate? | `Login with a web browser` |
-
-Copy the 8-character one-time code shown, press **Enter**, and paste it at
-<https://github.com/login/device>. Sign in as **OdianoseAnon** and approve.
-
-### Step 7 — Verify the login
-
-```powershell
-gh auth status          # expect: ✓ Logged in to github.com account OdianoseAnon
-git config --global --get credential.helper   # expect: manager  (or gh auth git-credential)
-```
-
-### Alternative: Personal Access Token instead of browser login
-
-Use this only if browser login is blocked. Create a **fine-grained** token at
-<https://github.com/settings/personal-access-tokens/new> scoped to repository
-`OdianoseAnon/PersonalSite` with **Contents: Read and write** (plus *Workflows* only if you will add
-Actions). Then, from a pipe so the token never lands in your shell history:
-
-```powershell
-# Windows PowerShell 5.1 compatible. Type the token when prompted —
-# do not paste it into chat, and never commit it.
-$sec  = Read-Host -AsSecureString 'PAT'
-$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
-$tok  = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
-[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
-$tok | gh auth login --with-token
-Remove-Variable tok, sec, bstr
-```
-
-Token storage after that is handled by Windows Credential Manager (GCM) / `gh`'s own config — no
-token file goes inside this repository.
-
-### Step 8 — Set the commit identity to the GitHub account
-
-```powershell
-git config --global user.name  "OdianoseAnon"
-git config --global user.email "<your-github-email>"
-git config --global init.defaultBranch main
-git config --global core.autocrlf true
-git config --global pull.ff only
-git config --global core.editor "code --wait"
-```
-
-`user.email` must be an address verified on the GitHub account (or the noreply form
-`<id>+OdianoseAnon@users.noreply.github.com`) so commits are attributed to **OdianoseAnon**.
-Setting the identity locally is a config value only; the *authentication* from Step 6/7 is what
-actually proves you own the account.
-
----
-
-## 4. Connect this folder to the remote
-
-`OdianoseAnon/PersonalSite` currently has **no commits** ("This repository is empty"), and the local
-folder is empty too, so there is nothing to pull — only a remote to attach.
-
-### Step 9 — Link the workspace to the remote
-
-```powershell
-git clone https://github.com/OdianoseAnon/PersonalSite.git .
-```
-
-Cloning into `.` works because the folder is empty. Git prints
-`warning: You appear to have cloned an empty repository.` — that is expected, and it leaves `.git`
-created with `origin` already pointing at the right URL and the default branch set to `main`.
-
-<details>
-<summary>Alternative: link without cloning (<code>git init</code> path)</summary>
-
-```powershell
-git init -b main
-git remote add origin https://github.com/OdianoseAnon/PersonalSite.git
-git fetch origin          # returns nothing while the remote is empty
-```
-
-</details>
-
-### Step 10 — Verify the remote wiring
-
-```powershell
-git remote -v                                   # origin  https://github.com/OdianoseAnon/PersonalSite.git (fetch + push)
-git status                                      # On branch main / No commits yet
-git ls-remote origin                            # exits 0 with empty output on a fresh repo = auth works
-```
-
-`git ls-remote origin` is the cheapest auth test: an empty result with exit code 0 means the
-credentials from Step 6 were accepted; a `403`/`Authentication failed` means re-run `gh auth login`.
-
-### Step 11 — First commit and push
-
-```powershell
-git add -A
-git commit -m "chore: initialize PersonalSite repository"
-git push -u origin main
-```
-
-`-u` records `origin/main` as the upstream, so later pushes are just `git push`.
-
-### Step 12 — Verify the push landed as `OdianoseAnon`
-
-```powershell
-git log -1 --format='%an <%ae>%n%h %s'          # author should be OdianoseAnon
-gh repo view OdianoseAnon/PersonalSite --json defaultBranchRef,url
-gh api repos/OdianoseAnon/PersonalSite/commits --jq '.[0] | {sha: .sha, author: .commit.author.name}'
-```
-
----
-
-## 5. What Cline can and cannot do
-
-| Task | Cline | You |
-| --- | --- | --- |
-| Run `winget install …` | ✅ (needs your approval click) | — |
-| `git status`, `git diff`, `git log`, `gh repo view` | ✅ | — |
-| `git add` / `git commit` / `git push` / `git pull` | ✅ once Step 6 or 7 is done | — |
-| `gh auth login` (browser / device-code flow) | ❌ non-interactive terminal | ✅ |
-| Type a PAT into a prompt | ❌ | ✅ |
-| Approve a UAC elevation prompt | ❌ | ✅ |
-
-Practical rules for driving Cline:
-
-1. **Do the auth step yourself**, then tell Cline it is done. Cline verifies with
-   `gh auth status` and `git ls-remote origin`.
-2. **Restart VS Code after `winget install`** so the integrated terminal picks up the new `PATH`.
-3. **Keep commands short.** In this session a long single-line PowerShell command made the
-   terminal echo endlessly and Cline lost the output. If Cline reports
-   `Command completion could not be observed`, re-run the command in smaller pieces or redirect
-   output to a file (e.g. `… | Set-Content out.txt`) and read the file.
-4. **Never let a token be written into the repo.** No `.env`/`token.txt` under version control;
-   keep secrets in Credential Manager or a user env var.
-5. **OneDrive warning:** this workspace lives inside OneDrive
-   (`…\OneDrive\Documents\Programming files\Projects\PersonalSite`). OneDrive can lock files in
-   `.git` mid-operation and cause `index.lock` / sync conflicts. Either exclude `.git` from OneDrive
-   sync (OneDrive ▸ Settings ▸ Sync and backup ▸ Choose folders) or move the repo outside OneDrive.
-
-### .gitignore hygiene before the first push
-
-Before Step 11, make sure a `.gitignore` exists so build output and secrets are never committed:
-
-```gitignore
-node_modules/
-dist/
-build/
-.vscode/*
-!.vscode/extensions.json
-.env
-.env.*
-*.log
-.DS_Store
-Thumbs.db
-```
-
----
-
-## 6. Copy-paste checklist
-
-Everything in order, for a fresh machine. Steps marked **[you]** are interactive — run them
-yourself in the VS Code terminal, not through Cline.
-
-```powershell
-# 1. [you] install the tooling
-winget install --id Git.Git    -e --source winget --accept-package-agreements --accept-source-agreements
-winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements
-# optional, only for a JS build toolchain
-winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
-
-# 2. [you] let PowerShell run local scripts (fixes VS Code shell integration / Cline output)
-Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
-
-# 3. RESTART VS CODE, reopen this folder, then:
-git --version ; gh --version
-
-# 4. [you] authenticate as OdianoseAnon (browser device-code flow)
-gh auth login
-
-# 5. commit identity = the GitHub account
-git config --global user.name  "OdianoseAnon"
-git config --global user.email "<your-github-email>"
-git config --global init.defaultBranch main
-git config --global core.autocrlf true
-git config --global pull.ff only
-
-# 6. attach this empty folder to the empty remote
-git clone https://github.com/OdianoseAnon/PersonalSite.git .
-
-# 7. verify auth + wiring
-gh auth status ; git remote -v ; git ls-remote origin
-
-# 8. first commit and push (Cline can run these)
-git add -A ; git commit -m "chore: initialize PersonalSite repository" ; git push -u origin main
-```
-
-Do **not** run `git push` before step 7 shows a successful `gh auth status`; Git's HTTPS transport
-no longer accepts an account password, so an unauthenticated push fails with
-`Support for password authentication was removed`.
-
----
-
-## 7. Troubleshooting
-
-| Symptom | Cause | Fix |
-| --- | --- | --- |
-| `git : The term 'git' is not recognized…` | Git not installed, or `PATH` not refreshed in this VS Code process | Install `Git.Git`, then fully restart VS Code (Step 4) |
-| `shellIntegration.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell execution policy is `Undefined` → `Restricted` | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` |
-| Cline says `Command completion could not be observed` | Shell integration failed to load (above), or the command line was too long | Apply the execution-policy fix; keep commands short; redirect output to a file and read it |
-| `fatal: Authentication failed for 'https://github.com/…'` | No/expired credentials | `gh auth login` again, then `gh auth setup-git` |
-| `remote: Support for password authentication was removed` | Tried to use an account password | Use `gh auth login` or a PAT, never the password |
-| `src refspec main does not match any` | Nothing committed yet | `git add -A ; git commit -m "…"` before pushing |
-| `warning: You appear to have cloned an empty repository` | Remote has no commits | Expected — make a commit, then `git push -u origin main` |
-| `fatal: unable to access … 403` on push | Token lacks write scope | Regenerate PAT with **Contents: Read and write**, or re-run `gh auth login` |
-| `fatal: Unable to create '….git/index.lock': File exists` | OneDrive / another git process holding the lock | Close other git/VS Code windows; delete the stale `index.lock`; exclude `.git` from OneDrive sync |
-| Commits show the wrong author | `user.name` / `user.email` not set | Run Step 8, then `git commit --amend --reset-author` for the last commit |
-
----
-
-## 8. Final verification checklist
-
-State as of **2026-12-23, after the second session** (✅ = verified on this machine):
-
-- [x] `git --version` prints `2.56.x` → `git version 2.56.1.windows.2`
-- [x] `gh --version` prints `2.108.x` → `gh version 2.108.0 (2026-12-16)`
-- [x] `Get-ExecutionPolicy -List` shows `CurrentUser  RemoteSigned`
-- [x] `gh auth status` shows `Logged in to github.com account OdianoseAnon`
-      → `✓ Logged in to github.com account OdianoseAnon (keyring)`; scopes `gist`, `read:org`,
-      `repo`, `workflow` (Appendix B.1)
-- [x] `git config --global user.name` prints `OdianoseAnon`
-- [x] `git remote -v` shows `origin  https://github.com/OdianoseAnon/PersonalSite.git`
-- [x] `git ls-remote origin` exits 0 → now returns `49f1a24… refs/heads/main`
-- [x] `git push -u origin main` succeeded → `* [new branch] main -> main`; commit `49f1a24`
-      visible at <https://github.com/OdianoseAnon/PersonalSite> with author `OdianoseAnon`
-- [x] `node -v` → `v26.15.1`, `npm -v` → `11.21.3` (via the fnm profile hook, Appendix A)
-
----
-
-## Appendix A — Node.js installed through `fnm` (no `node` on PATH)
-
-Node was installed with **fnm** (Fast Node Manager) rather than the Node MSI:
-`winget` id `Schniz.fnm`, `fnm 1.39.0`, `fnm list` → `* v26.15.1 default`,
-binary at `C:\Users\YMMSW\AppData\Roaming\fnm\node-versions\v26.15.1\installation\node.exe`.
-
-fnm deliberately keeps `node` off `PATH`: it injects the selected version per shell. Your user
-`PATH` contains the fnm package folder, **but no PowerShell profile exists**, so nothing ever runs
-`fnm env` — which is why `node -v` and `npm -v` fail even though Node is installed.
-
-### A.1 — Activate Node in every PowerShell session
-
-```powershell
-New-Item -ItemType File -Path $PROFILE -Force          # $PROFILE = …\OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
-Add-Content -Path $PROFILE -Value 'if (Get-Command fnm -ErrorAction SilentlyContinue) { fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression }'
-```
-
-Then restart VS Code. Profiles only load when the execution policy allows them — that is the same
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` from Step 2, so do Step 2 first.
-
-Verify:
-
-```powershell
-node -v    # expect: v26.15.1
-npm -v     # expect: 11.x
-fnm list   # expect: * v26.15.1 default
-```
-
-### A.2 — Alternative: skip fnm and install a system-wide Node
-
-```powershell
-winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
-```
-
-This installs to `C:\Program Files\nodejs` and adds it to the machine `PATH`, so no profile is
-needed. Choose one approach, not both — otherwise an fnm-managed `node` can shadow the system one.
-
-### A.3 — Quick one-off (no profile edit, current session only)
-
-```powershell
-& "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Schniz.fnm_Microsoft.Winget.Source_8wekyb3d8bbwe\fnm.exe" env --use-on-cd --shell powershell | Out-String | Invoke-Expression
-node -v
-```
-
-Useful for testing, but it must be repeated in every new terminal — hence the profile line in A.1.
-
----
-
-## Appendix B — Repository inventory and how to confirm access
-
-Authenticated listing — the real access check, because it also reveals private repos. `gh` needs its
-own login for this (Step 6); `git` alone does not need it:
-
-```powershell
-gh auth status
-gh api user --jq .login
-gh repo list OdianoseAnon --limit 100 --json name,visibility,isPrivate,primaryLanguage,updatedAt,description
-gh repo list OdianoseAnon --limit 100 --json name --jq '.[].name'
-```
-
-### Public snapshot — 2026-12-23, unauthenticated (`/users/OdianoseAnon/repos?per_page=100`)
-
-`19` repositories returned, **all public, none forks**; `0` private repos are visible to an
-unauthenticated caller.
-
-| # | Repository | Visibility | Fork | Language | Last push | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | `PersonalSite` | public | no | — | 2026-12-14 | **empty** (size 0 KB, default branch `main`) — this workspace's remote |
-| 2 | `Auditing-Reported-Confidence-in-Large-Language-Models-Demographic-Sensitivity-Rerun-Variability-a` | public | no | Python | 2026-07-22 | research datasets + API scripts + Jupyter |
-| 3 | `Tabletdoom` | public | no | JavaScript | 2026-04-18 | |
-| 4 | `Personal-website` | public | no | Svelte | 2026-04-17 | earlier personal site |
-| 5 | `SimpleRetrievalEngine` | public | no | Python | 2026-04-16 | |
-| 6 | `Grubhunter-pt3` | public | no | TypeScript | 2026-04-15 | |
-| 7 | `Grubhunter-pt2` | public | no | TypeScript | 2026-04-02 | |
-| 8 | `SimpleJest` | public | no | HTML | 2026-02-23 | |
-| 9 | `SimpleMongoose` | public | no | TypeScript | 2026-02-18 | |
-| 10 | `simple-graphql` | public | no | TypeScript | 2026-02-09 | |
-| 11 | `TSIntro` | public | no | TypeScript | 2026-02-04 | |
-| 12 | `Simple-typescript` | public | no | JavaScript | 2026-01-27 | |
-| 13 | `Simple-express-server` | public | no | JavaScript | 2026-01-18 | assignment submission (`route.js` + `index.js`) |
-| 14 | `Simple-jenkins-pipeline-for-simple-pytest` | public | no | — | 2026-01-01 | Jenkins pipeline testing `ops.py` |
-| 15 | `Simple-Pytest` | public | no | Python | 2026-01-01 | |
-| 16 | `PostgresCapitalProject` | public | no | CSS | 2025-11-07 | capitals quiz game |
-| 17 | `DG-Library` | public | no | CSS | 2025-10-27 | |
-| 18 | `Temp` | public | no | — | 2025-04-02 | "Needed to learn forking" |
-| 19 | `BSUBlogPage` | public | no | EJS | 2025-10-22 | Express.js + Node.js + EJS blog platform for Ball State CS students |
-
-> Caveat: this list came from the **public** GitHub API. It proves the account name resolves and the
-> repositories are reachable read-only, **not** that Cline can push. Push access is only proven by
-> `gh auth status` returning `Logged in to github.com account OdianoseAnon` followed by a successful
-> `git push`. Both have now happened — see **B.1** and **B.2**.
-
-### B.1 Why `gh` says "not logged in" while `git push` works
-
-| Store | Read by `git` | Read by `gh` |
-| --- | --- | --- |
-| `%APPDATA%\GitHub CLI\hosts.yml` (created by `gh auth login`) | ✗ | ✅ |
-| Windows Credential Manager `git:https://github.com` (created by Git Credential Manager) | ✅ | ✗ |
-
-`gh` and `git` keep **separate** credential stores. During the first two sessions this machine had
-only the GCM entry (username `232438192`, 40-char `gho_` OAuth token, scopes `read:user`, `repo`,
-`user:email`, `workflow`, missing `read:org`) and no `hosts.yml`, so:
-
-```text
-git push        -> works
-gh auth status  -> You are not logged into any GitHub hosts.
-```
-
-**Solved 2026-12-23:** the user ran `gh auth login`, so `gh` is now logged in from the keyring and
-neither workaround below is needed. Both are kept for future machines.
-
-Two ways to fix, pick one:
-
-```powershell
-# Option 1 (permanent, interactive): create the gh login. It also installs gh as git's helper.
-gh auth login
-gh auth status
-```
-
-```powershell
-# Option 2 (session-only, no prompts): hand the GCM token to gh in memory.
-$fill = "protocol=https`nhost=github.com`n`n" | git credential fill
-$tok  = ($fill | Where-Object { $_ -like 'password=*' }) -replace '^password=',''
-$env:GH_TOKEN = $tok
-gh auth status        # -> Logged in to github.com account OdianoseAnon (GH_TOKEN)
-gh repo list OdianoseAnon --limit 200 --json name,visibility,isPrivate,primaryLanguage,updatedAt
-Remove-Item Env:\GH_TOKEN
-```
-
-> Note: PowerShell 5.1 mangles `"` inside arguments passed to native exes, so `--jq '...'` expressions
-> containing double quotes (e.g. `// "public"`) fail with *"failed to parse jq expression"*. Either use
-> single quotes inside the jq, or drop `--jq` and pipe the JSON into `ConvertFrom-Json`.
-
-### B.2 Authenticated inventory — 2026-12-23
-
-Collected with `gh` **logged into the account** (`gh auth status` →
-`✓ Logged in to github.com account OdianoseAnon (keyring)`, scopes `gist`, `read:org`, `repo`,
-`workflow`, auto-refreshing expiring token).
-
-`gh api user` → `login=OdianoseAnon`, `id=232438192`, `name=Odianose Anon`, `public_repos=19`.
-`gh repo list OdianoseAnon --limit 300 --json name,visibility,primaryLanguage,updatedAt,description,stargazerCount,isFork,isEmpty,diskUsage`
-→ **24 owned repos: 19 public + 5 private**. None are forks, none are empty, all have 0 stars.
-
-| # | Repository | Visibility | Language | Updated | Size | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | `PersonalSite` | public | — | 2026-12-14 | 0 KB | **this workspace** — `49f1a24`, `fa68f55` pushed 2026-12-23 |
-| 2 | `VSTOR-RLA-tool-Static.` | 🔒 private | HTML | 2026-09-17 | 128 KB | "This is the code for the current static site" |
-| 3 | `Auditing-Reported-Confidence-in-…-Variability-a` | public | Python | 2026-09-07 | 27.8 MB | research datasets + API scripts + notebooks |
-| 4 | `Tabletdoom` | public | JavaScript | 2026-04-18 | 96 KB | |
-| 5 | `Personal-website` | public | Svelte | 2026-04-17 | 7.8 MB | earlier personal site |
-| 6 | `SimpleRetrievalEngine` | public | Python | 2026-04-16 | 2 KB | |
-| 7 | `Grubhunter-pt3` | public | TypeScript | 2026-04-15 | 156 KB | |
-| 8 | `doomgs-shell-0329-0215` | 🔒 private | JavaScript | 2026-04-11 | 339 KB | |
-| 9 | `WYCD` | 🔒 private | HTML | 2026-04-07 | 6 KB | |
-| 10 | `Grubhunter-pt2` | public | TypeScript | 2026-04-03 | 9 KB | |
-| 11 | `fyp-engine` | 🔒 private | TypeScript | 2026-03-29 | 12.8 MB | |
-| 12 | `SimpleJest` | public | HTML | 2026-03-23 | 124 KB | |
-| 13 | `SimpleMongoose` | public | TypeScript | 2026-02-18 | 9 KB | |
-| 14 | `simple-graphql` | public | TypeScript | 2026-02-10 | 79 KB | |
-| 15 | `TSIntro` | public | TypeScript | 2026-02-05 | 68 KB | |
-| 16 | `Simple-typescript` | public | JavaScript | 2026-01-28 | 17 KB | |
-| 17 | `Simple-express-server` | public | JavaScript | 2026-01-18 | 15 KB | assignment submission — `route.js` + `index.js` |
-| 18 | `Simple-jenkins-pipeline-for-simple-pytest` | public | — | 2026-01-02 | 2 KB | "A pipeline built for continously testing ops.py" |
-| 19 | `Simple-Pytest` | public | Python | 2026-01-02 | 2 KB | |
-| 20 | `Yonose-Realm` | 🔒 private | — | 2025-12-10 | 106 KB | "My Obsidian files" |
-| 21 | `PostgresCapitalProject` | public | CSS | 2025-11-07 | 2.8 MB | capitals quiz game |
-| 22 | `DG-Library` | public | CSS | 2025-10-27 | 5 KB | |
-| 23 | `BSUBlogPage` | public | EJS | 2025-10-22 | 14.4 MB | Express + Node + EJS blog platform |
-| 24 | `Temp` | public | Vue | 2025-10-22 | 15.2 MB | "Needed to learn forking" |
-
-Plus **4 repositories the account can access as a collaborator**
-(`gh api 'user/repos?per_page=100&affiliation=owner,collaborator,organization_member&sort=updated' --paginate`
-→ **28 total**, none of them forks):
-
-| Repository | Visibility | Language | Last push |
-| --- | --- | --- | --- |
-| `CS495-498/VSTOP-RLA-Tool` | 🔒 private | JavaScript | 2026-12-08 |
-| `adithyakulkarni-bsu/PeaceBridge_AI` | 🔒 private | JavaScript | 2026-12-23 |
-| `code50/232438192` | 🔒 private | C | 2026-08-27 |
-| `JaxT05/CS416-Project1-Ethernet-Switching` | public | Java | 2026-03-30 |
-
-`gh api user/orgs` → **0**, and now that the token has `read:org` this is authoritative: the account
-belongs to no organisation; the `CS495-498` / `code50` access above is per-repository collaboration,
-not membership.
-
-> `PersonalSite` reports `diskUsage = 0 KB` despite having commits — GitHub rounds tiny repositories
-> down. `isEmpty=false` is the field that matters.
-
-
-
-
-
+Cline Remote Setup
+recorded 2026-12-23, Windows, Windows PowerShell 5.1
+
+objective
+     give Cline, running inside VS Code on this machine, working access to this project's GitHub remote
+     as OdianoseAnon, so it can read, commit, and push without being driven step by step.
+
+     context:
+          account         OdianoseAnon      https://github.com/OdianoseAnon
+          account id      232438192
+          remote          https://github.com/OdianoseAnon/PersonalSite.git
+          workspace       c:\Users\YMMSW\OneDrive\Documents\Programming files\Projects\PersonalSite
+          shell           Windows PowerShell 5.1, the VS Code integrated terminal
+          on the remote   main sits level with origin/main at commit 0fe2494
+
+     status, every line below checked on this machine:
+          ✅ git                 2.56.1.windows.2   C:\Program Files\Git\cmd\git.exe
+          ✅ gh                  2.108.0            C:\Program Files\GitHub CLI\gh.exe
+          ✅ gh sign in          keyring            OdianoseAnon, scopes gist read:org repo workflow
+          ✅ python              3.15.3             Microsoft Store build
+          ✅ node                26.15.1            fnm 1.39.0, on the path through the PowerShell profile
+          ✅ npm                 11.21.3
+          ✅ script policy       RemoteSigned       current user
+          ✅ git identity        OdianoseAnon       232438192+OdianoseAnon@users.noreply.github.com
+          ✅ remote              origin             main in sync, last commit 0fe2494
+          ⚠️ workspace           inside OneDrive    OneDrive can lock files under .git mid operation
+
+     task: read what the first audit found
+          steps
+               this was the state on 2026-12-23, before anything was installed
+                    ✅ winget              C:\Users\YMMSW\AppData\Local\Microsoft\WindowsApps\winget.exe
+                    ❌ git                 not installed, not on the path
+                    ❌ gh                  not installed, not in C:\Program Files\GitHub CLI
+                    ❌ node and npm        not installed, only needed if the site has a build step
+                    ⚠️ python              a Microsoft Store stub only
+                    ⚠️ script policy       Undefined at every scope, which behaves like Restricted
+                    ❌ ssh keys            C:\Users\YMMSW\.ssh does not exist
+                    ❌ gh sign in          not signed in anywhere
+                    ✅ stored credential   found on the second pass, Credential Manager held git:https://github.com
+          note:
+               the script policy is what broke Cline's terminal
+               VS Code loads a helper called shellIntegration.ps1 to read command output
+               VS Code ships that helper inside its own installation folder
+               with scripts blocked the helper never starts
+               Cline then reports Command completion could not be observed
+
+     task: follow how this machine got here
+          steps
+               2026-12-23   git 2.56.1.windows.2, gh 2.108.0, python 3.15.3 and node 26.15.1 installed
+               2026-12-23   VS Code restarted, so git and gh became visible to the terminal
+               2026-12-23   script policy set to RemoteSigned for the current user
+               2026-12-23   git identity written, credential helper set to manager
+               2026-12-23   PowerShell profile created, fnm env runs there, node and npm resolve
+               2026-12-23   repository started with git init -b main, origin attached, .gitignore added
+               2026-12-23   first commit 49f1a24 pushed, author and committer both resolve to OdianoseAnon
+               2026-12-23   fa68f55 and 0fe2494 pushed after it
+               2026-12-23   gh auth login done by hand, keyring sign in, scopes gist read:org repo workflow
+               2026-12-23   repositories listed through gh, 24 owned, 4 as collaborator, 28 in reach
+
+     task: install the tooling
+          steps
+               1  install git
+                    winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements
+               2  let PowerShell run local scripts for the current user
+                    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+               3  install the github cli
+                    winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements
+               4  install node, only if the site needs a build step or a dev server
+                    winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+               5  close every VS Code window and reopen the folder
+                    a new binary only reaches a terminal path in a new process
+               6  check what landed
+                    git --version
+                    gh --version
+                    node -v
+                    npm -v
+          note:
+               open the folder in VS Code first, then the integrated terminal with ctrl and the backtick key
+               -e keeps winget on an exact id match, so it cannot pick a look alike package
+               gh installs into C:\Program Files\GitHub CLI and raises a UAC prompt, click yes
+               winget list --id GitHub.cli should show GitHub CLI, GitHub.cli, 2.108.0
+               the script policy change needs no admin rights
+               RemoteSigned allows local scripts and still blocks unsigned downloads
+               if a restart is impossible, refresh the current session instead
+                    $env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+               without winget, gh still installs by hand
+                    download gh_<version>_windows_amd64.msi from https://github.com/cli/cli/releases/latest
+                    run it, next, install, finish, yes at the UAC prompt
+                    open a new terminal, the installer appends C:\Program Files\GitHub CLI to the machine path
+                    use the arm64 build on ARM machines
+               a portable zip works too, no installer and no admin
+                    unzip gh_<version>_windows_amd64.zip into C:\Users\YMMSW\AppData\Local\Programs\GitHub CLI
+                    add that folder to the user path in System Properties, Environment Variables
+
+     task: sign in as OdianoseAnon
+          before you start:
+               Cline's terminal is not interactive
+               it cannot answer a prompt and it cannot finish a browser flow
+               run this task yourself in the VS Code terminal, then tell Cline the sign in is done
+          steps
+               7  start the sign in
+                    gh auth login
+               8  answer the prompts in this order
+                    What account do you want to log into            GitHub.com
+                    preferred protocol for Git operations          HTTPS
+                    Authenticate Git with your GitHub credentials  Yes
+                    how you would like to authenticate             Login with a web browser
+               9  copy the eight character code shown, press enter, then paste it at https://github.com/login/device
+                    sign in as OdianoseAnon and approve
+               10 confirm
+                    gh auth status
+                    git config --global --get credential.helper
+          note:
+               answering Yes to the Git question runs gh auth setup-git, which is what wires the helper
+               expect ✓ logged in to github.com account OdianoseAnon, backed by the Windows keyring
+               expect credential.helper to read manager, or gh auth git-credential
+               the token is short lived, gh refreshes it before it expires, nothing to do by hand
+          alternative, a personal access token, for when the browser flow is blocked:
+               create a fine grained token at https://github.com/settings/personal-access-tokens/new
+               scope it to OdianoseAnon/PersonalSite and give it Contents, Read and write
+               add Workflows only if Actions will be added
+               feed it in from memory so it never lands in shell history
+                    $sec  = Read-Host -AsSecureString 'PAT'
+                    $bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+                    $tok  = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
+                    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+                    $tok | gh auth login --with-token
+                    Remove-Variable tok, sec, bstr
+               never paste a token into chat and never commit one
+               storage afterwards belongs to Credential Manager and the gh config, not to this repository
+
+     task: set the commit identity
+          steps
+               git config --global user.name  OdianoseAnon
+               git config --global user.email 232438192+OdianoseAnon@users.noreply.github.com
+               git config --global credential.helper manager
+               git config --global init.defaultBranch main
+               git config --global core.autocrlf true
+               git config --global pull.ff only
+               git config --global core.editor "code --wait"
+          note:
+               the email must be verified on the account, or use the noreply form
+               the public profile email is empty, so this document uses 232438192+OdianoseAnon@users.noreply.github.com
+               with that form GitHub links the commit to OdianoseAnon, which is how 49f1a24 shows on the site
+               the identity is only a label, the sign in is what proves the account
+
+     task: connect this folder to the remote
+          steps
+               11 attach the folder to the remote, the folder was empty at the time
+                    git clone https://github.com/OdianoseAnon/PersonalSite.git .
+               12 or link it without cloning
+                    git init -b main
+                    git remote add origin https://github.com/OdianoseAnon/PersonalSite.git
+                    git fetch origin
+               13 check the wiring
+                    git remote -v
+                    git status
+                    git ls-remote origin
+               14 make the first commit
+                    git add -A
+                    git commit -m "chore: initialize PersonalSite repository"
+               15 push and record the upstream
+                    git push -u origin main
+               16 confirm the push landed as OdianoseAnon
+                    git log -1 --format='%an <%ae>%n%h %s'
+                    gh repo view OdianoseAnon/PersonalSite --json defaultBranchRef,url
+                    gh api repos/OdianoseAnon/PersonalSite/commits --jq '.[0] | {sha: .sha, author: .commit.author.name}'
+          note:
+               cloning into a dot works while the folder is empty
+               git answers warning: You appear to have cloned an empty repository, that is expected
+               the clone leaves .git in place with origin set and the branch already named main
+               git ls-remote origin is the cheapest sign in test
+               an empty answer with exit code 0 means the credentials were accepted
+               a 403 or Authentication failed means run gh auth login again
+               -u records origin/main as the upstream, so later pushes are just git push
+
+     task: know what Cline can and cannot do
+          steps
+               ✅ Cline runs winget install, it only needs your click on the UAC prompt
+               ✅ Cline runs git status, git diff, git log, gh repo view
+               ✅ Cline runs git add, git commit, git push, git pull once the sign in exists
+               ❌ Cline cannot run gh auth login, the device code flow needs a person
+               ❌ Cline cannot type a personal access token into a prompt
+               ❌ Cline cannot approve a UAC elevation prompt
+
+     task: drive Cline well
+          steps
+               do the sign in yourself, then tell Cline it is done
+                    Cline confirms with gh auth status and git ls-remote origin
+               restart VS Code after a winget install, so a terminal picks up the new path
+               keep commands short
+                    a long single line made the terminal echo endlessly in this session and the output was lost
+                    when Cline reports Command completion could not be observed, split the command up
+                    or send the output to a file and read the file
+                         git status | Set-Content out.txt
+               never let a token reach the repository
+                    keep secrets in Credential Manager or a user environment variable
+               watch OneDrive
+                    this workspace lives inside OneDrive, under Documents
+                    OneDrive can lock files in .git mid operation and cause index.lock
+                    exclude .git from sync, or move the repository out of OneDrive
+
+     task: keep the repository clean
+          steps
+               a .gitignore sits at the root, it keeps build output and secrets out of the history
+                    node_modules/
+                    dist/
+                    build/
+                    .vscode/*
+                    !.vscode/extensions.json
+                    .env
+                    .env.*
+                    *.log
+                    .DS_Store
+                    Thumbs.db
+          note:
+               .vscode/extensions.json is kept on purpose, it recommends saoudrizwan.claude-dev
+
+     task: repeat the whole thing on a fresh machine
+          steps
+               install the tooling
+                    winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements
+                    winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements
+               optionally install node, only for a Javascript build toolchain
+                    winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+               allow local scripts, this is the fix for Cline losing command output
+                    Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+               restart VS Code, reopen the folder, then check
+                    git --version
+                    gh --version
+               sign in, this one is yours
+                    gh auth login
+               set the identity
+                    git config --global user.name OdianoseAnon
+                    git config --global user.email 232438192+OdianoseAnon@users.noreply.github.com
+                    git config --global credential.helper manager
+                    git config --global init.defaultBranch main
+                    git config --global core.autocrlf true
+                    git config --global pull.ff only
+               attach the folder to the remote
+                    git clone https://github.com/OdianoseAnon/PersonalSite.git .
+               confirm
+                    gh auth status
+                    git remote -v
+                    git ls-remote origin
+               commit and push, Cline can run these
+                    git add -A
+                    git commit -m "chore: initialize PersonalSite repository"
+                    git push -u origin main
+          note:
+               do not push before gh auth status comes back clean
+               git no longer accepts an account password over https
+               an unauthenticated push fails with Support for password authentication was removed
+               an empty repository answers the clone with empty repository warnings, that is expected
+
+     task: fix common problems
+          steps
+               symptom: git is not recognized as the name of a cmdlet
+                    cause: git is missing, or this VS Code process still holds an old path
+                    fix: install Git.Git, then restart VS Code fully
+               symptom: shellIntegration.ps1 cannot be loaded because running scripts is disabled
+                    cause: the script policy is Undefined, which behaves like Restricted
+                    fix: Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+               symptom: Cline says Command completion could not be observed
+                    cause: the shell helper above failed, or the command line was too long
+                    fix: apply the script policy, keep commands short, send output to a file and read it
+               symptom: fatal: Authentication failed for https://github.com
+                    cause: no credentials, or the token expired
+                    fix: gh auth login, then gh auth setup-git
+               symptom: remote: Support for password authentication was removed
+                    cause: an account password was used
+                    fix: gh auth login or a personal access token, never the password
+               symptom: src refspec main does not match any
+                    cause: nothing has been committed yet
+                    fix: git add -A, then git commit -m "message"
+               symptom: warning: You appear to have cloned an empty repository
+                    cause: the remote had no commits
+                    fix: none, make a commit and push
+               symptom: fatal: unable to access, 403 on push
+                    cause: the token lacks write scope
+                    fix: grant Contents, Read and write, or run gh auth login again
+               symptom: fatal: Unable to create .git/index.lock, File exists
+                    cause: OneDrive or a second git process holds the lock
+                    fix: close other git and VS Code windows, delete the stale index.lock, exclude .git from sync
+               symptom: commits show the wrong author
+                    cause: user.name or user.email was never set
+                    fix: set both, then git commit --amend --reset-author for the last commit
+
+     task: confirm everything works
+          steps
+               ✅ git --version                   2.56.1.windows.2
+               ✅ gh --version                    2.108.0, dated 2026-12-16
+               ✅ gh auth status                  logged in to github.com account OdianoseAnon, keyring
+                                                  scopes gist read:org repo workflow
+               ✅ git config --global user.name   OdianoseAnon
+               ✅ git remote -v                   origin https://github.com/OdianoseAnon/PersonalSite.git
+                                                  listed for both fetch and push
+               ✅ git ls-remote origin            exit 0, answers 0fe2494 refs/heads/main
+               ✅ git push -u origin main         first push created branch main and set the upstream
+               ✅ node -v                         26.15.1
+               ✅ npm -v                          11.21.3
+               ✅ Get-ExecutionPolicy -List       CurrentUser RemoteSigned
+          note:
+               author and committer on all three commits resolve to OdianoseAnon, seen on github.com
+
+appendix a, node through fnm
+
+objective
+     explain why node can be installed and still answer not recognized, and record the fix.
+
+     context:
+          installed by     winget id Schniz.fnm, fnm 1.39.0
+          fnm list         * v26.15.1 default
+          node binary      C:\Users\YMMSW\AppData\Roaming\fnm\node-versions\v26.15.1\installation\node.exe
+          fnm binary       C:\Users\YMMSW\AppData\Local\Microsoft\WinGet\Packages\Schniz.fnm_Microsoft.Winget.Source_8wekyb3d8bbwe\fnm.exe
+
+     task: put node on the path in every PowerShell session
+          steps
+               the fix that is in place
+                    $PROFILE is C:\Users\YMMSW\OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
+                    that file holds one line
+                         if (Get-Command fnm -ErrorAction SilentlyContinue) { fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression }
+                    a new terminal now reports node 26.15.1 and npm 11.21.3
+               to reproduce it on another machine
+                    New-Item -ItemType File -Path $PROFILE -Force
+                    Add-Content -Path $PROFILE -Value 'if (Get-Command fnm -ErrorAction SilentlyContinue) { fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression }'
+               then check
+                    node -v
+                    npm -v
+                    fnm list
+          note:
+               fnm keeps node off the path on purpose, it injects one version per shell
+               the user path already held the fnm folder, but with no profile nothing ever ran fnm env
+               a profile only loads when the script policy allows it, so set RemoteSigned first
+               restart VS Code after writing the profile
+               node then resolves through fnm_multishells, that is expected
+
+     task: choose between fnm and a system wide node
+          steps
+               option one, keep fnm and the profile line above
+               option two, drop fnm and let winget install node system wide
+                    winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+               pick one, not both
+          note:
+               the system wide install writes to C:\Program Files\nodejs and adds it to the machine path
+               with both in place an fnm managed node can shadow the system one
+
+     task: switch node on for one session only
+          steps
+               & "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Schniz.fnm_Microsoft.Winget.Source_8wekyb3d8bbwe\fnm.exe" env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+               node -v
+          note:
+               fine for a quick test, but it has to be repeated in every new terminal
+
+appendix b, repository inventory and how access was proven
+
+objective
+     list every repository the account can reach, and say which check actually proves access.
+
+     task: prove access
+          steps
+               the check that proves almost nothing
+                    the public api answers for anyone and shows public repositories only
+               the listing that proves access, run with gh signed in
+                    gh auth status
+                    gh api user --jq .login
+                    gh repo list OdianoseAnon --limit 300 --json name,visibility,primaryLanguage,updatedAt,description,stargazerCount,isFork,isEmpty,diskUsage
+                    gh api "user/repos?per_page=100&affiliation=owner,collaborator,organization_member&sort=updated" --paginate
+               the proof that matters
+                    a successful git push
+          note:
+               gh auth status and git push have both succeeded here, so the access is real
+               gh api user answers login OdianoseAnon, id 232438192, name Odianose Anon, public_repos 19
+               the account is on the free plan, 19 public and 5 private repositories
+               no repository is a fork, none is empty, every one has zero stars
+               gh api user/orgs answers 0, and with read:org granted that answer is authoritative
+               so the access to CS495-498 and code50 below is per repository collaboration, not membership
+               PersonalSite reports diskUsage 0 KB even with commits, GitHub rounds small repositories
+               isEmpty false is the field that matters
+
+     task: read the inventory collected 2026-12-23
+          steps
+               owned, 24 in total:
+                    ✅ PersonalSite                     public    none        2026-12-14     0 KB    this workspace
+                                                                                                 49f1a24, fa68f55, 0fe2494
+                    🔒 VSTOR-RLA-tool-Static.           private   HTML        2026-09-17   128 KB    the current static site
+                    ✅ Auditing-Reported-Confidence-in-Large-Language-Models-Demographic-Sensitivity-Rerun-Variability-a
+                                                                          public    Python      2026-09-07  27.8 MB
+                                                                          research datasets, api scripts, notebooks
+                    ✅ Tabletdoom                       public    JavaScript  2026-04-18    96 KB
+                    ✅ Personal-website                 public    Svelte      2026-04-17   7.8 MB    the earlier personal site
+                    ✅ SimpleRetrievalEngine            public    Python      2026-04-16     2 KB
+                    ✅ Grubhunter-pt3                   public    TypeScript  2026-04-15   156 KB
+                    🔒 doomgs-shell-0329-0215           private   JavaScript  2026-04-11   339 KB
+                    🔒 WYCD                             private   HTML        2026-04-07     6 KB
+                    ✅ Grubhunter-pt2                   public    TypeScript  2026-04-03     9 KB
+                    🔒 fyp-engine                       private   TypeScript  2026-03-29  12.8 MB
+                    ✅ SimpleJest                       public    HTML        2026-03-23   124 KB
+                    ✅ SimpleMongoose                   public    TypeScript  2026-02-18     9 KB
+                    ✅ simple-graphql                   public    TypeScript  2026-02-10    79 KB
+                    ✅ TSIntro                          public    TypeScript  2026-02-05    68 KB
+                    ✅ Simple-typescript                public    JavaScript  2026-01-28    17 KB
+                    ✅ Simple-express-server            public    JavaScript  2026-01-18    15 KB    an assignment,
+                                                                                                 route.js and index.js
+                    ✅ Simple-jenkins-pipeline-for-simple-pytest   public   none     2026-01-02     2 KB
+                                                                          a pipeline built to test ops.py
+                    ✅ Simple-Pytest                    public    Python      2026-01-02     2 KB
+                    🔒 Yonose-Realm                     private   none        2025-12-10   106 KB    Obsidian notes
+                    ✅ PostgresCapitalProject           public    CSS         2025-11-07   2.8 MB    a capitals quiz game
+                    ✅ DG-Library                       public    CSS         2025-10-27     5 KB
+                    ✅ BSUBlogPage                      public    EJS         2025-10-22  14.4 MB    Express, Node and EJS blog
+                    ✅ Temp                             public    Vue         2025-10-22  15.2 MB    kept to learn forking
+               reachable as a collaborator, 4 more:
+                    🔒 CS495-498/VSTOP-RLA-Tool                     private   JavaScript  2026-12-08
+                    🔒 adithyakulkarni-bsu/PeaceBridge_AI           private   JavaScript  2026-12-23
+                    🔒 code50/232438192                             private   C           2026-08-27
+                    ✅ JaxT05/CS416-Project1-Ethernet-Switching     public    Java        2026-03-30
+               28 in reach in total, 24 owned and 4 shared
+          note:
+               read the columns as visibility, language, last push, size, then any remark
+               🔒 marks private, ✅ marks public
+
+     task: understand why gh once said not signed in while git push worked
+          context:
+               git and gh read separate credential stores
+               git reads Windows Credential Manager, under git:https://github.com
+               gh reads %APPDATA%\GitHub CLI\hosts.yml
+               2026-12-23 started with the first store present and the second missing
+               git credential fill answered username 232438192 and a 40 character gho_ token
+               that token carried read:user, repo, user:email and workflow, no read:org
+          steps
+               so a push worked while gh auth status answered, not logged into any GitHub hosts
+               solved the same day
+                    gh auth login created hosts.yml and a keyring entry
+                    gh auth status now answers, logged in as OdianoseAnon, keyring
+                    the token expires 2026-12-24T00:39Z, gh refreshes it with a token valid to 2027-06-23T16:39Z
+               if the same gap appears on another machine, two ways out
+                    sign in with gh, which also installs gh as the git helper
+                         gh auth login
+                         gh auth status
+                         gh auth setup-git
+                    or hand the stored token to gh for one session, in memory only
+                         $fill = "protocol=https`nhost=github.com`n`n" | git credential fill
+                         $tok  = ($fill | Where-Object { $_ -like 'password=*' }) -replace '^password=',''
+                         $env:GH_TOKEN = $tok
+                         gh auth status
+                         Remove-Item Env:\GH_TOKEN
+          note:
+               PowerShell 5.1 mangles a double quote inside an argument to a native program
+               so a jq expression that needs quotes fails with failed to parse jq expression
+               use single quotes inside the jq, or drop jq and pipe the json into ConvertFrom-Json
+
+this document
+     written in the human centric format described in docs/templates/humanCentricFormatting.txt
+     no headings, no code fences, no tables, structure carried by indentation alone
+     5 spaces per level, every line short enough to read without a ruler
+     a line ending in a colon introduces the lines under it
+     glyphs carry the colour, ✅ done, ❌ missing, ⚠️ watch, 🔒 private
+     examples of the format belong in docs/humanexample
+     earlier versions of this file are in the git history, the previous layout sits at commit 0fe2494
