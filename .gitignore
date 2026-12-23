@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/
+.vscode/*
+!.vscode/extensions.json
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

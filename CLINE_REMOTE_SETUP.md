@@ -1,0 +1,492 @@
+# Cline + VS Code → GitHub Remote Setup (Windows)
+
+Step-by-step instructions for installing the software needed so **Cline** (inside VS Code) can
+read, commit, and push to the GitHub remote for this project.
+
+| Item | Value |
+| --- | --- |
+| GitHub account | [`OdianoseAnon`](https://github.com/OdianoseAnon) |
+| Remote repository | `https://github.com/OdianoseAnon/PersonalSite.git` (currently **empty**) |
+| Local workspace | `c:\Users\YMMSW\OneDrive\Documents\Programming files\Projects\PersonalSite` |
+| Shell used by Cline | Windows PowerShell 5.1 (VS Code integrated terminal) |
+| Audit date | 2026-12-23 |
+
+---
+
+## 0. Machine audit (what was found before setup)
+
+Checked on the machine on 2026-12-23 with `Get-Command`, `Test-Path`, `cmdkey /list`, `winget search`:
+
+| Requirement | Status | Notes |
+| --- | --- | --- |
+| `winget` | ✅ Present | `C:\Users\YMMSW\AppData\Local\Microsoft\WindowsApps\winget.exe` — used for every install below |
+| `git` | ✅ **Installed 2026-12-23** (was missing at first audit) | `Git 2.56.1.2` at `C:\Program Files\Git\cmd\git.exe`, registered in winget as `Git.Git`. **Not yet on PATH** in the VS Code window that was already open — restart VS Code (Step 4) |
+| `gh` (GitHub CLI) | ❌ **Missing** | Not on `PATH`, not in `C:\Program Files\GitHub CLI` |
+| `node` / `npm` | ❌ **Missing** | Only needed if the site is built with a JS toolchain (Svelte, Vite, etc.) |
+| `python` | ⚠️ Stub only | `...\WindowsApps\python.exe` Microsoft Store alias |
+| PowerShell execution policy | ⚠️ Undefined (defaults to `Restricted`) | Makes VS Code's `shellIntegration.ps1` fail with *"running scripts is disabled on this system"* — which makes Cline report *"Command completion could not be observed"* |
+| SSH keys (`~/.ssh`) | ❌ None | `C:\Users\YMMSW\.ssh` does not exist |
+| Stored GitHub credentials | ❌ None | `cmdkey /list` shows no `git:https://github.com` entry |
+| `GH_TOKEN` / `GITHUB_TOKEN` env vars | ❌ Unset | No non-interactive token available |
+
+**Consequence:** Cline cannot authenticate as `OdianoseAnon` on its own. Authentication is a
+**one-time interactive step that you (the human) must run** — Cline cannot type into a password
+prompt or complete a browser login. After you authenticate once, Git Credential Manager stores the
+token and Cline can push freely.
+
+### Progress log
+
+| Date | Change | Remaining action |
+| --- | --- | --- |
+| 2026-12-23 | **Git 2.56.1.windows.2** at `C:\Program Files\Git\cmd\git.exe`; `C:\Program Files\Git\cmd` is on the **machine** `PATH` | Restart VS Code — the open VS Code process still holds a stale `PATH` (`git` not resolvable inside it) |
+| 2026-12-23 | **GitHub CLI 2.108.0** at `C:\Program Files\GitHub CLI\gh.exe`; `C:\Program Files\GitHub CLI\` appended to the **machine** `PATH` | **Not authenticated.** `gh auth status` → *"You are not logged into any GitHub hosts."* No `%APPDATA%\GitHub CLI` config dir, no `GH_TOKEN`/`GITHUB_TOKEN` at process/user/machine scope, no Credential Manager entry → run **Step 6** |
+| 2026-12-23 | **Python 3.15.3** (Microsoft Store build, `…\AppData\Local\Python\pythoncore-3.15-64\python.exe`) | none |
+| 2026-12-23 | **Node.js v26.15.1 via fnm 1.39.0** (winget id `Schniz.fnm`); binary at `%APPDATA%\fnm\node-versions\v26.15.1\installation\node.exe`. `fnm list` → `* v26.15.1 default` | **Not on `PATH`**: no PowerShell profile exists, so `fnm env` never runs → `node`/`npm` unresolved. See **Appendix A** |
+| 2026-12-23 | `.gitconfig` exists but contains **only** `core.editor` (`code --wait`) | Run **Step 8** (`user.name`, `user.email`, `credential.helper`) |
+| 2026-12-23 | Execution policy still `Undefined` at all scopes (effective `Restricted`) | Run **Step 2** |
+| 2026-12-23 | Remote `OdianoseAnon/PersonalSite` confirmed **empty** (size 0 KB, default branch `main`); the account exposes **19 public repos, 0 private** | First commit + `git push -u origin main` |
+
+---
+
+## 1. Required software
+
+| Software | Why it is needed | Install id (`winget`) | Version available at audit |
+| --- | --- | --- | --- |
+| **Git for Windows** | Provides `git`; bundles Git Credential Manager (GCM) for HTTPS auth | `Git.Git` | `2.56.1.2` |
+| **GitHub CLI (`gh`)** | One-command browser login as `OdianoseAnon`, plus `gh auth setup-git` to wire GCM | `GitHub.cli` | `2.108.0` |
+| **Node.js LTS** *(optional)* | Only if this site needs a build step / dev server | `OpenJS.NodeJS.LTS` | `26.15.1` |
+
+---
+
+## 2. Install the software
+
+Open the folder in VS Code first (`File ▸ Open Folder… ▸ PersonalSite`), then open the integrated
+terminal with **Ctrl + `** (backtick). Everything below runs in that PowerShell terminal.
+
+### Step 1 — Install Git for Windows
+
+```powershell
+winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements
+```
+
+- Accept the UAC prompt if Windows asks.
+- `-e` = exact id match, so winget cannot pick a look-alike package.
+
+### Step 2 — Allow PowerShell scripts (CurrentUser scope)
+
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+```
+
+Why: with the default `Restricted` policy, VS Code's terminal hook
+(`…\Microsoft VS Code\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1`)
+refuses to load. Cline then cannot see command output and reports
+`Command completion could not be observed`. `RemoteSigned` allows local scripts, still blocks
+unsigned downloads. This does **not** require admin rights.
+
+### Step 3 — Install GitHub CLI
+
+```powershell
+winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements
+```
+
+`GitHub.cli` resolves to **2.108.0** on this machine's winget source. `winget list --id GitHub.cli`
+should then show `GitHub CLI  GitHub.cli  2.108.0`. The MSI installs to
+`C:\Program Files\GitHub CLI\gh.exe`, so winget will raise a **UAC prompt** — click *Yes*.
+
+<details>
+<summary>Alternative: download and run the MSI by hand</summary>
+
+1. Open <https://github.com/cli/cli/releases/latest>.
+2. Under **Assets**, download `gh_<version>_windows_amd64.msi` (use `_arm64.msi` on ARM64 Windows).
+3. Run the MSI → **Next ▸ Install ▸ Finish** (UAC prompt → *Yes*).
+4. Open a **new** terminal — the installer appends `C:\Program Files\GitHub CLI` to the machine
+   `PATH`, which only new processes see.
+
+Portable zip option (no installer, no admin): grab `gh_<version>_windows_amd64.zip`, extract to
+`C:\Users\YMMSW\AppData\Local\Programs\GitHub CLI`, then add that folder to the **user** `PATH` via
+`System Properties ▸ Environment Variables ▸ User variables ▸ Path ▸ New`.
+
+</details>
+
+Confirm afterwards:
+
+```powershell
+gh --version    # expect: gh version 2.108.x (…)
+```
+
+If `gh` is still "not recognized", the terminal inherited a stale `PATH` — restart VS Code, or
+refresh the current session:
+
+```powershell
+$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+```
+
+### Step 4 — Restart VS Code (required)
+
+Installed binaries only reach a terminal's `PATH` after the process is recreated. **Close every VS
+Code window and reopen the folder.** If you cannot restart, refresh the current session instead:
+
+```powershell
+$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
+```
+
+### Step 5 — Verify the installs
+
+```powershell
+git --version      # expect: git version 2.56.x.windows.1
+gh --version       # expect: gh version 2.108.x
+```
+
+*(Optional, only if the site needs a build toolchain)*
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+node -v ; npm -v
+```
+
+---
+
+## 3. Authenticate as `OdianoseAnon` (interactive — you run this, not Cline)
+
+Cline's terminal is non-interactive: it cannot answer prompts or finish a browser flow. Run this
+step yourself in the VS Code terminal, then tell Cline "auth is done".
+
+### Step 6 — Log in with the GitHub CLI
+
+```powershell
+gh auth login
+```
+
+Answer the prompts exactly like this:
+
+| Prompt | Answer |
+| --- | --- |
+| What account do you want to log into? | `GitHub.com` |
+| What is your preferred protocol for Git operations? | `HTTPS` |
+| Authenticate Git with your GitHub credentials? | `Yes` *(this runs `gh auth setup-git` for you)* |
+| How would you like to authenticate? | `Login with a web browser` |
+
+Copy the 8-character one-time code shown, press **Enter**, and paste it at
+<https://github.com/login/device>. Sign in as **OdianoseAnon** and approve.
+
+### Step 7 — Verify the login
+
+```powershell
+gh auth status          # expect: ✓ Logged in to github.com account OdianoseAnon
+git config --global --get credential.helper   # expect: manager  (or gh auth git-credential)
+```
+
+### Alternative: Personal Access Token instead of browser login
+
+Use this only if browser login is blocked. Create a **fine-grained** token at
+<https://github.com/settings/personal-access-tokens/new> scoped to repository
+`OdianoseAnon/PersonalSite` with **Contents: Read and write** (plus *Workflows* only if you will add
+Actions). Then, from a pipe so the token never lands in your shell history:
+
+```powershell
+# Windows PowerShell 5.1 compatible. Type the token when prompted —
+# do not paste it into chat, and never commit it.
+$sec  = Read-Host -AsSecureString 'PAT'
+$bstr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)
+$tok  = [Runtime.InteropServices.Marshal]::PtrToStringAuto($bstr)
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($bstr)
+$tok | gh auth login --with-token
+Remove-Variable tok, sec, bstr
+```
+
+Token storage after that is handled by Windows Credential Manager (GCM) / `gh`'s own config — no
+token file goes inside this repository.
+
+### Step 8 — Set the commit identity to the GitHub account
+
+```powershell
+git config --global user.name  "OdianoseAnon"
+git config --global user.email "<your-github-email>"
+git config --global init.defaultBranch main
+git config --global core.autocrlf true
+git config --global pull.ff only
+git config --global core.editor "code --wait"
+```
+
+`user.email` must be an address verified on the GitHub account (or the noreply form
+`<id>+OdianoseAnon@users.noreply.github.com`) so commits are attributed to **OdianoseAnon**.
+Setting the identity locally is a config value only; the *authentication* from Step 6/7 is what
+actually proves you own the account.
+
+---
+
+## 4. Connect this folder to the remote
+
+`OdianoseAnon/PersonalSite` currently has **no commits** ("This repository is empty"), and the local
+folder is empty too, so there is nothing to pull — only a remote to attach.
+
+### Step 9 — Link the workspace to the remote
+
+```powershell
+git clone https://github.com/OdianoseAnon/PersonalSite.git .
+```
+
+Cloning into `.` works because the folder is empty. Git prints
+`warning: You appear to have cloned an empty repository.` — that is expected, and it leaves `.git`
+created with `origin` already pointing at the right URL and the default branch set to `main`.
+
+<details>
+<summary>Alternative: link without cloning (<code>git init</code> path)</summary>
+
+```powershell
+git init -b main
+git remote add origin https://github.com/OdianoseAnon/PersonalSite.git
+git fetch origin          # returns nothing while the remote is empty
+```
+
+</details>
+
+### Step 10 — Verify the remote wiring
+
+```powershell
+git remote -v                                   # origin  https://github.com/OdianoseAnon/PersonalSite.git (fetch + push)
+git status                                      # On branch main / No commits yet
+git ls-remote origin                            # exits 0 with empty output on a fresh repo = auth works
+```
+
+`git ls-remote origin` is the cheapest auth test: an empty result with exit code 0 means the
+credentials from Step 6 were accepted; a `403`/`Authentication failed` means re-run `gh auth login`.
+
+### Step 11 — First commit and push
+
+```powershell
+git add -A
+git commit -m "chore: initialize PersonalSite repository"
+git push -u origin main
+```
+
+`-u` records `origin/main` as the upstream, so later pushes are just `git push`.
+
+### Step 12 — Verify the push landed as `OdianoseAnon`
+
+```powershell
+git log -1 --format='%an <%ae>%n%h %s'          # author should be OdianoseAnon
+gh repo view OdianoseAnon/PersonalSite --json defaultBranchRef,url
+gh api repos/OdianoseAnon/PersonalSite/commits --jq '.[0] | {sha: .sha, author: .commit.author.name}'
+```
+
+---
+
+## 5. What Cline can and cannot do
+
+| Task | Cline | You |
+| --- | --- | --- |
+| Run `winget install …` | ✅ (needs your approval click) | — |
+| `git status`, `git diff`, `git log`, `gh repo view` | ✅ | — |
+| `git add` / `git commit` / `git push` / `git pull` | ✅ once Step 6 or 7 is done | — |
+| `gh auth login` (browser / device-code flow) | ❌ non-interactive terminal | ✅ |
+| Type a PAT into a prompt | ❌ | ✅ |
+| Approve a UAC elevation prompt | ❌ | ✅ |
+
+Practical rules for driving Cline:
+
+1. **Do the auth step yourself**, then tell Cline it is done. Cline verifies with
+   `gh auth status` and `git ls-remote origin`.
+2. **Restart VS Code after `winget install`** so the integrated terminal picks up the new `PATH`.
+3. **Keep commands short.** In this session a long single-line PowerShell command made the
+   terminal echo endlessly and Cline lost the output. If Cline reports
+   `Command completion could not be observed`, re-run the command in smaller pieces or redirect
+   output to a file (e.g. `… | Set-Content out.txt`) and read the file.
+4. **Never let a token be written into the repo.** No `.env`/`token.txt` under version control;
+   keep secrets in Credential Manager or a user env var.
+5. **OneDrive warning:** this workspace lives inside OneDrive
+   (`…\OneDrive\Documents\Programming files\Projects\PersonalSite`). OneDrive can lock files in
+   `.git` mid-operation and cause `index.lock` / sync conflicts. Either exclude `.git` from OneDrive
+   sync (OneDrive ▸ Settings ▸ Sync and backup ▸ Choose folders) or move the repo outside OneDrive.
+
+### .gitignore hygiene before the first push
+
+Before Step 11, make sure a `.gitignore` exists so build output and secrets are never committed:
+
+```gitignore
+node_modules/
+dist/
+build/
+.vscode/*
+!.vscode/extensions.json
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+```
+
+---
+
+## 6. Copy-paste checklist
+
+Everything in order, for a fresh machine. Steps marked **[you]** are interactive — run them
+yourself in the VS Code terminal, not through Cline.
+
+```powershell
+# 1. [you] install the tooling
+winget install --id Git.Git    -e --source winget --accept-package-agreements --accept-source-agreements
+winget install --id GitHub.cli -e --source winget --accept-package-agreements --accept-source-agreements
+# optional, only for a JS build toolchain
+winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+
+# 2. [you] let PowerShell run local scripts (fixes VS Code shell integration / Cline output)
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+
+# 3. RESTART VS CODE, reopen this folder, then:
+git --version ; gh --version
+
+# 4. [you] authenticate as OdianoseAnon (browser device-code flow)
+gh auth login
+
+# 5. commit identity = the GitHub account
+git config --global user.name  "OdianoseAnon"
+git config --global user.email "<your-github-email>"
+git config --global init.defaultBranch main
+git config --global core.autocrlf true
+git config --global pull.ff only
+
+# 6. attach this empty folder to the empty remote
+git clone https://github.com/OdianoseAnon/PersonalSite.git .
+
+# 7. verify auth + wiring
+gh auth status ; git remote -v ; git ls-remote origin
+
+# 8. first commit and push (Cline can run these)
+git add -A ; git commit -m "chore: initialize PersonalSite repository" ; git push -u origin main
+```
+
+Do **not** run `git push` before step 7 shows a successful `gh auth status`; Git's HTTPS transport
+no longer accepts an account password, so an unauthenticated push fails with
+`Support for password authentication was removed`.
+
+---
+
+## 7. Troubleshooting
+
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `git : The term 'git' is not recognized…` | Git not installed, or `PATH` not refreshed in this VS Code process | Install `Git.Git`, then fully restart VS Code (Step 4) |
+| `shellIntegration.ps1 cannot be loaded because running scripts is disabled on this system` | PowerShell execution policy is `Undefined` → `Restricted` | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned` |
+| Cline says `Command completion could not be observed` | Shell integration failed to load (above), or the command line was too long | Apply the execution-policy fix; keep commands short; redirect output to a file and read it |
+| `fatal: Authentication failed for 'https://github.com/…'` | No/expired credentials | `gh auth login` again, then `gh auth setup-git` |
+| `remote: Support for password authentication was removed` | Tried to use an account password | Use `gh auth login` or a PAT, never the password |
+| `src refspec main does not match any` | Nothing committed yet | `git add -A ; git commit -m "…"` before pushing |
+| `warning: You appear to have cloned an empty repository` | Remote has no commits | Expected — make a commit, then `git push -u origin main` |
+| `fatal: unable to access … 403` on push | Token lacks write scope | Regenerate PAT with **Contents: Read and write**, or re-run `gh auth login` |
+| `fatal: Unable to create '….git/index.lock': File exists` | OneDrive / another git process holding the lock | Close other git/VS Code windows; delete the stale `index.lock`; exclude `.git` from OneDrive sync |
+| Commits show the wrong author | `user.name` / `user.email` not set | Run Step 8, then `git commit --amend --reset-author` for the last commit |
+
+---
+
+## 8. Final verification checklist
+
+- [ ] `git --version` prints `2.56.x`
+- [ ] `gh --version` prints `2.108.x`
+- [ ] `Get-ExecutionPolicy -List` shows `CurrentUser  RemoteSigned`
+- [ ] `gh auth status` shows `Logged in to github.com account OdianoseAnon`
+- [ ] `git config --global user.name` prints `OdianoseAnon`
+- [ ] `git remote -v` shows `origin  https://github.com/OdianoseAnon/PersonalSite.git`
+- [ ] `git ls-remote origin` exits 0 (empty output while the repo is fresh)
+- [ ] `git push -u origin main` succeeds and the commit is visible at
+      <https://github.com/OdianoseAnon/PersonalSite>
+
+---
+
+## Appendix A — Node.js installed through `fnm` (no `node` on PATH)
+
+Node was installed with **fnm** (Fast Node Manager) rather than the Node MSI:
+`winget` id `Schniz.fnm`, `fnm 1.39.0`, `fnm list` → `* v26.15.1 default`,
+binary at `C:\Users\YMMSW\AppData\Roaming\fnm\node-versions\v26.15.1\installation\node.exe`.
+
+fnm deliberately keeps `node` off `PATH`: it injects the selected version per shell. Your user
+`PATH` contains the fnm package folder, **but no PowerShell profile exists**, so nothing ever runs
+`fnm env` — which is why `node -v` and `npm -v` fail even though Node is installed.
+
+### A.1 — Activate Node in every PowerShell session
+
+```powershell
+New-Item -ItemType File -Path $PROFILE -Force          # $PROFILE = …\OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1
+Add-Content -Path $PROFILE -Value 'if (Get-Command fnm -ErrorAction SilentlyContinue) { fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression }'
+```
+
+Then restart VS Code. Profiles only load when the execution policy allows them — that is the same
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` from Step 2, so do Step 2 first.
+
+Verify:
+
+```powershell
+node -v    # expect: v26.15.1
+npm -v     # expect: 11.x
+fnm list   # expect: * v26.15.1 default
+```
+
+### A.2 — Alternative: skip fnm and install a system-wide Node
+
+```powershell
+winget install --id OpenJS.NodeJS.LTS -e --source winget --accept-package-agreements --accept-source-agreements
+```
+
+This installs to `C:\Program Files\nodejs` and adds it to the machine `PATH`, so no profile is
+needed. Choose one approach, not both — otherwise an fnm-managed `node` can shadow the system one.
+
+### A.3 — Quick one-off (no profile edit, current session only)
+
+```powershell
+& "$env:LOCALAPPDATA\Microsoft\WinGet\Packages\Schniz.fnm_Microsoft.Winget.Source_8wekyb3d8bbwe\fnm.exe" env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+node -v
+```
+
+Useful for testing, but it must be repeated in every new terminal — hence the profile line in A.1.
+
+---
+
+## Appendix B — Repository inventory and how to confirm access
+
+Authenticated listing (works only after Step 6; this is the real access check because it also
+reveals private repos):
+
+```powershell
+gh auth status
+gh api user --jq .login
+gh repo list OdianoseAnon --limit 100 --json name,visibility,isPrivate,primaryLanguage,updatedAt,description
+gh repo list OdianoseAnon --limit 100 --json name --jq '.[].name'
+```
+
+### Public snapshot — 2026-12-23, unauthenticated (`/users/OdianoseAnon/repos?per_page=100`)
+
+`19` repositories returned, **all public, none forks**; `0` private repos are visible to an
+unauthenticated caller.
+
+| # | Repository | Visibility | Fork | Language | Last push | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `PersonalSite` | public | no | — | 2026-12-14 | **empty** (size 0 KB, default branch `main`) — this workspace's remote |
+| 2 | `Auditing-Reported-Confidence-in-Large-Language-Models-Demographic-Sensitivity-Rerun-Variability-a` | public | no | Python | 2026-07-22 | research datasets + API scripts + Jupyter |
+| 3 | `Tabletdoom` | public | no | JavaScript | 2026-04-18 | |
+| 4 | `Personal-website` | public | no | Svelte | 2026-04-17 | earlier personal site |
+| 5 | `SimpleRetrievalEngine` | public | no | Python | 2026-04-16 | |
+| 6 | `Grubhunter-pt3` | public | no | TypeScript | 2026-04-15 | |
+| 7 | `Grubhunter-pt2` | public | no | TypeScript | 2026-04-02 | |
+| 8 | `SimpleJest` | public | no | HTML | 2026-02-23 | |
+| 9 | `SimpleMongoose` | public | no | TypeScript | 2026-02-18 | |
+| 10 | `simple-graphql` | public | no | TypeScript | 2026-02-09 | |
+| 11 | `TSIntro` | public | no | TypeScript | 2026-02-04 | |
+| 12 | `Simple-typescript` | public | no | JavaScript | 2026-01-27 | |
+| 13 | `Simple-express-server` | public | no | JavaScript | 2026-01-18 | assignment submission (`route.js` + `index.js`) |
+| 14 | `Simple-jenkins-pipeline-for-simple-pytest` | public | no | — | 2026-01-01 | Jenkins pipeline testing `ops.py` |
+| 15 | `Simple-Pytest` | public | no | Python | 2026-01-01 | |
+| 16 | `PostgresCapitalProject` | public | no | CSS | 2025-11-07 | capitals quiz game |
+| 17 | `DG-Library` | public | no | CSS | 2025-10-27 | |
+| 18 | `Temp` | public | no | — | 2025-04-02 | "Needed to learn forking" |
+| 19 | `BSUBlogPage` | public | no | EJS | 2025-10-22 | Express.js + Node.js + EJS blog platform for Ball State CS students |
+
+> Caveat: this list came from the **public** GitHub API. It proves the account name resolves and the
+> repositories are reachable read-only, **not** that Cline can push. Push access is only proven by
+> `gh auth status` returning `Logged in to github.com account OdianoseAnon` followed by a successful
+> `git push`.
+
+
+
+
+
