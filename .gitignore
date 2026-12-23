@@ -1,3 +1,7 @@
+# local working notes and format templates stay on this machine, never on the public remote
+/docs/humanexample/
+/docs/templates/
+
 node_modules/
 dist/
 build/
