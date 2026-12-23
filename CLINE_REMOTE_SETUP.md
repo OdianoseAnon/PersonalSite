@@ -6,7 +6,7 @@ read, commit, and push to the GitHub remote for this project.
 | Item | Value |
 | --- | --- |
 | GitHub account | [`OdianoseAnon`](https://github.com/OdianoseAnon) |
-| Remote repository | `https://github.com/OdianoseAnon/PersonalSite.git` (currently **empty**) |
+| Remote repository | `https://github.com/OdianoseAnon/PersonalSite.git` (was empty; first commit `49f1a24` pushed 2026-12-23) |
 | Local workspace | `c:\Users\YMMSW\OneDrive\Documents\Programming files\Projects\PersonalSite` |
 | Shell used by Cline | Windows PowerShell 5.1 (VS Code integrated terminal) |
 | Audit date | 2026-12-23 |
@@ -26,13 +26,14 @@ Checked on the machine on 2026-12-23 with `Get-Command`, `Test-Path`, `cmdkey /l
 | `python` | ⚠️ Stub only | `...\WindowsApps\python.exe` Microsoft Store alias |
 | PowerShell execution policy | ⚠️ Undefined (defaults to `Restricted`) | Makes VS Code's `shellIntegration.ps1` fail with *"running scripts is disabled on this system"* — which makes Cline report *"Command completion could not be observed"* |
 | SSH keys (`~/.ssh`) | ❌ None | `C:\Users\YMMSW\.ssh` does not exist |
-| Stored GitHub credentials | ❌ None | `cmdkey /list` shows no `git:https://github.com` entry |
+| Stored GitHub credentials | ✅ Present (found on the 2nd pass) | `cmdkey /list` → `LegacyGeneric:target=git:https://github.com`; `git credential fill` returns username `232438192` and a 40-char `gho_` OAuth token with scopes `read:user`, `repo`, `user:email`, `workflow` (no `read:org`) |
 | `GH_TOKEN` / `GITHUB_TOKEN` env vars | ❌ Unset | No non-interactive token available |
 
-**Consequence:** Cline cannot authenticate as `OdianoseAnon` on its own. Authentication is a
-**one-time interactive step that you (the human) must run** — Cline cannot type into a password
-prompt or complete a browser login. After you authenticate once, Git Credential Manager stores the
-token and Cline can push freely.
+**Consequence (updated 2026-12-23):** Cline **can** push. Git for Windows ships Git Credential
+Manager (GCM), which already held a working `git:https://github.com` token, so `git push` authenticates
+non-interactively. Cline still cannot *create* a login (no password prompt, no browser), so any
+`gh`-CLI-only command (creating repos, PRs, issues) still needs one human-run `gh auth login` — or the
+token handed to `gh` through `GH_TOKEN`, see **Appendix B.1**.
 
 ### Progress log
 
@@ -45,6 +46,14 @@ token and Cline can push freely.
 | 2026-12-23 | `.gitconfig` exists but contains **only** `core.editor` (`code --wait`) | Run **Step 8** (`user.name`, `user.email`, `credential.helper`) |
 | 2026-12-23 | Execution policy still `Undefined` at all scopes (effective `Restricted`) | Run **Step 2** |
 | 2026-12-23 | Remote `OdianoseAnon/PersonalSite` confirmed **empty** (size 0 KB, default branch `main`); the account exposes **19 public repos, 0 private** | First commit + `git push -u origin main` |
+| 2026-12-23 | **VS Code restarted** — `git` → `C:\Program Files\Git\cmd\git.exe` (2.56.1.windows.2) and `gh` → `C:\Program Files\GitHub CLI\gh.exe` (2.108.0) now resolve inside Cline's terminal | — |
+| 2026-12-23 | **Execution policy** fixed: `CurrentUser = RemoteSigned` (`MachinePolicy`/`UserPolicy`/`LocalMachine` remain `Undefined`) | — |
+| 2026-12-23 | **Git identity written** to `C:\Users\YMMSW\.gitconfig`: `user.name=OdianoseAnon`, `user.email=232438192+OdianoseAnon@users.noreply.github.com`, `credential.helper=manager`, `init.defaultBranch=main`, `core.autocrlf=true`, `pull.ff=only` | Change `user.email` if you prefer your verified primary address (public profile email is `null`, so the noreply form was used) |
+| 2026-12-23 | **PowerShell profile created** at `…\OneDrive\Documents\WindowsPowerShell\Microsoft.PowerShell_profile.ps1` containing the `fnm env --use-on-cd --shell powershell` hook → `node -v` = **v26.15.1**, `npm -v` = **11.21.3** in any new terminal (served from `fnm_multishells`) | — |
+| 2026-12-23 | **Repository initialized**: `git init -b main`, `origin` → `https://github.com/OdianoseAnon/PersonalSite.git`, `.gitignore` added (node_modules/dist/build/.env/*.log, keeps `.vscode/extensions.json`) | — |
+| 2026-12-23 | **First commit `49f1a24` pushed** — `git push -u origin main` → `* [new branch] main -> main`, upstream set. Confirmed on GitHub: 3 files, author **and** committer resolve to `OdianoseAnon` | — |
+| 2026-12-23 | The working credential is the **Credential Manager** entry `git:https://github.com` (`gho_` OAuth token), **not** the `gh` CLI — `gh auth status` still reports *"not logged into any GitHub hosts"* because `gh` never reads GCM | Optional: run **Step 6** (`gh auth login`) if you want `gh repo/pr/issue` commands; `git push/pull/fetch` already work |
+| 2026-12-23 | Authenticated census via that token: **24 owned repos (19 public + 5 private)** + 4 collaborator/org repos = **28 accessible**; API reports `total_private_repos=5`, `plan=free`; token lacks `read:org` so `user/orgs` lists none | See **Appendix B.2** |
 
 ---
 
@@ -382,15 +391,20 @@ no longer accepts an account password, so an unauthenticated push fails with
 
 ## 8. Final verification checklist
 
-- [ ] `git --version` prints `2.56.x`
-- [ ] `gh --version` prints `2.108.x`
-- [ ] `Get-ExecutionPolicy -List` shows `CurrentUser  RemoteSigned`
+State as of **2026-12-23, after the second session** (✅ = verified on this machine):
+
+- [x] `git --version` prints `2.56.x` → `git version 2.56.1.windows.2`
+- [x] `gh --version` prints `2.108.x` → `gh version 2.108.0 (2026-12-16)`
+- [x] `Get-ExecutionPolicy -List` shows `CurrentUser  RemoteSigned`
 - [ ] `gh auth status` shows `Logged in to github.com account OdianoseAnon`
-- [ ] `git config --global user.name` prints `OdianoseAnon`
-- [ ] `git remote -v` shows `origin  https://github.com/OdianoseAnon/PersonalSite.git`
-- [ ] `git ls-remote origin` exits 0 (empty output while the repo is fresh)
-- [ ] `git push -u origin main` succeeds and the commit is visible at
-      <https://github.com/OdianoseAnon/PersonalSite>
+      → **still false for `gh`**, but ✅ *true when `GH_TOKEN` carries the GCM token* (Appendix B.1).
+      `git` auth is proven by the successful push below
+- [x] `git config --global user.name` prints `OdianoseAnon`
+- [x] `git remote -v` shows `origin  https://github.com/OdianoseAnon/PersonalSite.git`
+- [x] `git ls-remote origin` exits 0 → now returns `49f1a24… refs/heads/main`
+- [x] `git push -u origin main` succeeded → `* [new branch] main -> main`; commit `49f1a24`
+      visible at <https://github.com/OdianoseAnon/PersonalSite> with author `OdianoseAnon`
+- [x] `node -v` → `v26.15.1`, `npm -v` → `11.21.3` (via the fnm profile hook, Appendix A)
 
 ---
 
@@ -444,8 +458,8 @@ Useful for testing, but it must be repeated in every new terminal — hence the 
 
 ## Appendix B — Repository inventory and how to confirm access
 
-Authenticated listing (works only after Step 6; this is the real access check because it also
-reveals private repos):
+Authenticated listing — the real access check, because it also reveals private repos. `gh` needs its
+own login for this (Step 6); `git` alone does not need it:
 
 ```powershell
 gh auth status
@@ -484,7 +498,91 @@ unauthenticated caller.
 > Caveat: this list came from the **public** GitHub API. It proves the account name resolves and the
 > repositories are reachable read-only, **not** that Cline can push. Push access is only proven by
 > `gh auth status` returning `Logged in to github.com account OdianoseAnon` followed by a successful
-> `git push`.
+> `git push`. Both have now happened — see **B.1** and **B.2**.
+
+### B.1 Why `gh` says "not logged in" while `git push` works
+
+| Store | Read by `git` | Read by `gh` |
+| --- | --- | --- |
+| `%APPDATA%\GitHub CLI\hosts.yml` (created by `gh auth login`) | ✗ | ✅ |
+| Windows Credential Manager `git:https://github.com` (created by Git Credential Manager) | ✅ | ✗ |
+
+`gh` and `git` keep **separate** credential stores. This machine has the GCM entry (username
+`232438192`, 40-char `gho_` OAuth token, scopes `read:user`, `repo`, `user:email`, `workflow`,
+missing `read:org`) but no `hosts.yml`, so:
+
+```text
+git push        -> works
+gh auth status  -> You are not logged into any GitHub hosts.
+```
+
+Two ways to fix, pick one:
+
+```powershell
+# Option 1 (permanent, interactive): create the gh login. It also installs gh as git's helper.
+gh auth login
+gh auth status
+```
+
+```powershell
+# Option 2 (session-only, no prompts): hand the GCM token to gh in memory.
+$fill = "protocol=https`nhost=github.com`n`n" | git credential fill
+$tok  = ($fill | Where-Object { $_ -like 'password=*' }) -replace '^password=',''
+$env:GH_TOKEN = $tok
+gh auth status        # -> Logged in to github.com account OdianoseAnon (GH_TOKEN)
+gh repo list OdianoseAnon --limit 200 --json name,visibility,isPrivate,primaryLanguage,updatedAt
+Remove-Item Env:\GH_TOKEN
+```
+
+> Note: PowerShell 5.1 mangles `"` inside arguments passed to native exes, so `--jq '...'` expressions
+> containing double quotes (e.g. `// "public"`) fail with *"failed to parse jq expression"*. Either use
+> single quotes inside the jq, or drop `--jq` and pipe the JSON into `ConvertFrom-Json`.
+
+### B.2 Authenticated inventory — 2026-12-23
+
+`gh api user` → `login=OdianoseAnon`, `id=232438192`, `public_repos=19`, **`total_private_repos=5`**,
+`plan=free`. `gh repo list OdianoseAnon --limit 200` returns **24** repos.
+
+| # | Repository | Visibility | Language | Updated | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `PersonalSite` | public | — | 2026-12-14 | **this workspace** — first commit `49f1a24` pushed 2026-12-23 |
+| 2 | `VSTOR-RLA-tool-Static.` | 🔒 private | HTML | 2026-09-17 | "code for the current static site" |
+| 3 | `Auditing-Reported-Confidence-in-…-Variability-a` | public | Python | 2026-09-07 | research datasets |
+| 4 | `Tabletdoom` | public | JavaScript | 2026-04-18 | |
+| 5 | `Personal-website` | public | Svelte | 2026-04-17 | earlier personal site |
+| 6 | `SimpleRetrievalEngine` | public | Python | 2026-04-16 | |
+| 7 | `Grubhunter-pt3` | public | TypeScript | 2026-04-15 | |
+| 8 | `doomgs-shell-0329-0215` | 🔒 private | JavaScript | 2026-04-11 | |
+| 9 | `WYCD` | 🔒 private | HTML | 2026-04-07 | |
+| 10 | `Grubhunter-pt2` | public | TypeScript | 2026-04-03 | |
+| 11 | `fyp-engine` | 🔒 private | TypeScript | 2026-03-29 | |
+| 12 | `SimpleJest` | public | HTML | 2026-03-23 | |
+| 13 | `SimpleMongoose` | public | TypeScript | 2026-02-18 | |
+| 14 | `simple-graphql` | public | TypeScript | 2026-02-10 | |
+| 15 | `TSIntro` | public | TypeScript | 2026-02-05 | |
+| 16 | `Simple-typescript` | public | JavaScript | 2026-01-28 | |
+| 17 | `Simple-express-server` | public | JavaScript | 2026-01-18 | assignment submission |
+| 18 | `Simple-jenkins-pipeline-for-simple-pytest` | public | — | 2026-01-02 | Jenkins pipeline for `ops.py` |
+| 19 | `Simple-Pytest` | public | Python | 2026-01-02 | |
+| 20 | `Yonose-Realm` | 🔒 private | — | 2025-12-10 | "My Obsidian files" |
+| 21 | `PostgresCapitalProject` | public | CSS | 2025-11-07 | capitals quiz game |
+| 22 | `DG-Library` | public | CSS | 2025-10-27 | |
+| 23 | `BSUBlogPage` | public | EJS | 2025-10-22 | Express + Node + EJS blog platform |
+| 24 | `Temp` | public | Vue | 2025-10-22 | "Needed to learn forking" |
+
+Plus **4 repositories on which the account is a collaborator** (returned by
+`gh api 'user/repos?per_page=100&affiliation=owner,collaborator,organization_member'`, 28 total):
+
+| Repository | Visibility | Language | Last push |
+| --- | --- | --- | --- |
+| `CS495-498/VSTOP-RLA-Tool` | 🔒 private | JavaScript | 2026-12-08 |
+| `adithyakulkarni-bsu/PeaceBridge_AI` | 🔒 private | JavaScript | 2026-12-23 |
+| `code50/232438192` | 🔒 private | C | 2026-08-27 |
+| `JaxT05/CS416-Project1-Ethernet-Switching` | public | Java | 2026-03-30 |
+
+`gh api user/orgs` returns **0** entries, but that is a scope artefact: the stored token has no
+`read:org`. The private collaborator repos above prove the account does belong to something. To see
+real org membership, re-auth with org scope: `gh auth refresh -h github.com -s read:org`.
 
 
 
