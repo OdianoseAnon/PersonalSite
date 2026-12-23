@@ -29,11 +29,11 @@ Checked on the machine on 2026-12-23 with `Get-Command`, `Test-Path`, `cmdkey /l
 | Stored GitHub credentials | ✅ Present (found on the 2nd pass) | `cmdkey /list` → `LegacyGeneric:target=git:https://github.com`; `git credential fill` returns username `232438192` and a 40-char `gho_` OAuth token with scopes `read:user`, `repo`, `user:email`, `workflow` (no `read:org`) |
 | `GH_TOKEN` / `GITHUB_TOKEN` env vars | ❌ Unset | No non-interactive token available |
 
-**Consequence (updated 2026-12-23):** Cline **can** push. Git for Windows ships Git Credential
-Manager (GCM), which already held a working `git:https://github.com` token, so `git push` authenticates
-non-interactively. Cline still cannot *create* a login (no password prompt, no browser), so any
-`gh`-CLI-only command (creating repos, PRs, issues) still needs one human-run `gh auth login` — or the
-token handed to `gh` through `GH_TOKEN`, see **Appendix B.1**.
+**Consequence (final, 2026-12-23):** Cline has **full working access**. Git for Windows ships Git
+Credential Manager (GCM), which already held a working `git:https://github.com` token, so `git push`
+authenticates non-interactively; the user has additionally completed `gh auth login`, so every `gh`
+command works too. The only thing Cline can never do is *create* a login (no password prompt, no
+browser) — that stays a human step, which is why this document exists.
 
 ### Progress log
 
@@ -54,6 +54,8 @@ token handed to `gh` through `GH_TOKEN`, see **Appendix B.1**.
 | 2026-12-23 | **First commit `49f1a24` pushed** — `git push -u origin main` → `* [new branch] main -> main`, upstream set. Confirmed on GitHub: 3 files, author **and** committer resolve to `OdianoseAnon` | — |
 | 2026-12-23 | The working credential is the **Credential Manager** entry `git:https://github.com` (`gho_` OAuth token), **not** the `gh` CLI — `gh auth status` still reports *"not logged into any GitHub hosts"* because `gh` never reads GCM | Optional: run **Step 6** (`gh auth login`) if you want `gh repo/pr/issue` commands; `git push/pull/fetch` already work |
 | 2026-12-23 | Authenticated census via that token: **24 owned repos (19 public + 5 private)** + 4 collaborator/org repos = **28 accessible**; API reports `total_private_repos=5`, `plan=free`; token lacks `read:org` so `user/orgs` lists none | See **Appendix B.2** |
+| 2026-12-23 | **`gh auth login` completed by the user** — `gh auth status` → `✓ Logged in to github.com account OdianoseAnon (keyring)`. `%APPDATA%\GitHub CLI\hosts.yml` now exists; scopes `gist`, `read:org`, `repo`, `workflow`; expiring token auto-refreshed by `gh` (access token 2026-12-24T00:39Z, refresh token 2027-06-23T16:39Z) | none — `gh` CLI, `git` HTTPS, and VS Code's GitHub integration all work |
+| 2026-12-23 | Re-listed through the authenticated `gh`: **24 owned (19 public + 5 private)** + 4 collaborator = **28**, no forks, no empty repos, 0 stars; `gh api user/orgs` → **0**, now authoritative because `read:org` is granted | See **Appendix B.2** |
 
 ---
 
@@ -396,9 +398,9 @@ State as of **2026-12-23, after the second session** (✅ = verified on this mac
 - [x] `git --version` prints `2.56.x` → `git version 2.56.1.windows.2`
 - [x] `gh --version` prints `2.108.x` → `gh version 2.108.0 (2026-12-16)`
 - [x] `Get-ExecutionPolicy -List` shows `CurrentUser  RemoteSigned`
-- [ ] `gh auth status` shows `Logged in to github.com account OdianoseAnon`
-      → **still false for `gh`**, but ✅ *true when `GH_TOKEN` carries the GCM token* (Appendix B.1).
-      `git` auth is proven by the successful push below
+- [x] `gh auth status` shows `Logged in to github.com account OdianoseAnon`
+      → `✓ Logged in to github.com account OdianoseAnon (keyring)`; scopes `gist`, `read:org`,
+      `repo`, `workflow` (Appendix B.1)
 - [x] `git config --global user.name` prints `OdianoseAnon`
 - [x] `git remote -v` shows `origin  https://github.com/OdianoseAnon/PersonalSite.git`
 - [x] `git ls-remote origin` exits 0 → now returns `49f1a24… refs/heads/main`
@@ -507,14 +509,17 @@ unauthenticated caller.
 | `%APPDATA%\GitHub CLI\hosts.yml` (created by `gh auth login`) | ✗ | ✅ |
 | Windows Credential Manager `git:https://github.com` (created by Git Credential Manager) | ✅ | ✗ |
 
-`gh` and `git` keep **separate** credential stores. This machine has the GCM entry (username
-`232438192`, 40-char `gho_` OAuth token, scopes `read:user`, `repo`, `user:email`, `workflow`,
-missing `read:org`) but no `hosts.yml`, so:
+`gh` and `git` keep **separate** credential stores. During the first two sessions this machine had
+only the GCM entry (username `232438192`, 40-char `gho_` OAuth token, scopes `read:user`, `repo`,
+`user:email`, `workflow`, missing `read:org`) and no `hosts.yml`, so:
 
 ```text
 git push        -> works
 gh auth status  -> You are not logged into any GitHub hosts.
 ```
+
+**Solved 2026-12-23:** the user ran `gh auth login`, so `gh` is now logged in from the keyring and
+neither workaround below is needed. Both are kept for future machines.
 
 Two ways to fix, pick one:
 
@@ -540,38 +545,44 @@ Remove-Item Env:\GH_TOKEN
 
 ### B.2 Authenticated inventory — 2026-12-23
 
-`gh api user` → `login=OdianoseAnon`, `id=232438192`, `public_repos=19`, **`total_private_repos=5`**,
-`plan=free`. `gh repo list OdianoseAnon --limit 200` returns **24** repos.
+Collected with `gh` **logged into the account** (`gh auth status` →
+`✓ Logged in to github.com account OdianoseAnon (keyring)`, scopes `gist`, `read:org`, `repo`,
+`workflow`, auto-refreshing expiring token).
 
-| # | Repository | Visibility | Language | Updated | Notes |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `PersonalSite` | public | — | 2026-12-14 | **this workspace** — first commit `49f1a24` pushed 2026-12-23 |
-| 2 | `VSTOR-RLA-tool-Static.` | 🔒 private | HTML | 2026-09-17 | "code for the current static site" |
-| 3 | `Auditing-Reported-Confidence-in-…-Variability-a` | public | Python | 2026-09-07 | research datasets |
-| 4 | `Tabletdoom` | public | JavaScript | 2026-04-18 | |
-| 5 | `Personal-website` | public | Svelte | 2026-04-17 | earlier personal site |
-| 6 | `SimpleRetrievalEngine` | public | Python | 2026-04-16 | |
-| 7 | `Grubhunter-pt3` | public | TypeScript | 2026-04-15 | |
-| 8 | `doomgs-shell-0329-0215` | 🔒 private | JavaScript | 2026-04-11 | |
-| 9 | `WYCD` | 🔒 private | HTML | 2026-04-07 | |
-| 10 | `Grubhunter-pt2` | public | TypeScript | 2026-04-03 | |
-| 11 | `fyp-engine` | 🔒 private | TypeScript | 2026-03-29 | |
-| 12 | `SimpleJest` | public | HTML | 2026-03-23 | |
-| 13 | `SimpleMongoose` | public | TypeScript | 2026-02-18 | |
-| 14 | `simple-graphql` | public | TypeScript | 2026-02-10 | |
-| 15 | `TSIntro` | public | TypeScript | 2026-02-05 | |
-| 16 | `Simple-typescript` | public | JavaScript | 2026-01-28 | |
-| 17 | `Simple-express-server` | public | JavaScript | 2026-01-18 | assignment submission |
-| 18 | `Simple-jenkins-pipeline-for-simple-pytest` | public | — | 2026-01-02 | Jenkins pipeline for `ops.py` |
-| 19 | `Simple-Pytest` | public | Python | 2026-01-02 | |
-| 20 | `Yonose-Realm` | 🔒 private | — | 2025-12-10 | "My Obsidian files" |
-| 21 | `PostgresCapitalProject` | public | CSS | 2025-11-07 | capitals quiz game |
-| 22 | `DG-Library` | public | CSS | 2025-10-27 | |
-| 23 | `BSUBlogPage` | public | EJS | 2025-10-22 | Express + Node + EJS blog platform |
-| 24 | `Temp` | public | Vue | 2025-10-22 | "Needed to learn forking" |
+`gh api user` → `login=OdianoseAnon`, `id=232438192`, `name=Odianose Anon`, `public_repos=19`.
+`gh repo list OdianoseAnon --limit 300 --json name,visibility,primaryLanguage,updatedAt,description,stargazerCount,isFork,isEmpty,diskUsage`
+→ **24 owned repos: 19 public + 5 private**. None are forks, none are empty, all have 0 stars.
 
-Plus **4 repositories on which the account is a collaborator** (returned by
-`gh api 'user/repos?per_page=100&affiliation=owner,collaborator,organization_member'`, 28 total):
+| # | Repository | Visibility | Language | Updated | Size | Notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | `PersonalSite` | public | — | 2026-12-14 | 0 KB | **this workspace** — `49f1a24`, `fa68f55` pushed 2026-12-23 |
+| 2 | `VSTOR-RLA-tool-Static.` | 🔒 private | HTML | 2026-09-17 | 128 KB | "This is the code for the current static site" |
+| 3 | `Auditing-Reported-Confidence-in-…-Variability-a` | public | Python | 2026-09-07 | 27.8 MB | research datasets + API scripts + notebooks |
+| 4 | `Tabletdoom` | public | JavaScript | 2026-04-18 | 96 KB | |
+| 5 | `Personal-website` | public | Svelte | 2026-04-17 | 7.8 MB | earlier personal site |
+| 6 | `SimpleRetrievalEngine` | public | Python | 2026-04-16 | 2 KB | |
+| 7 | `Grubhunter-pt3` | public | TypeScript | 2026-04-15 | 156 KB | |
+| 8 | `doomgs-shell-0329-0215` | 🔒 private | JavaScript | 2026-04-11 | 339 KB | |
+| 9 | `WYCD` | 🔒 private | HTML | 2026-04-07 | 6 KB | |
+| 10 | `Grubhunter-pt2` | public | TypeScript | 2026-04-03 | 9 KB | |
+| 11 | `fyp-engine` | 🔒 private | TypeScript | 2026-03-29 | 12.8 MB | |
+| 12 | `SimpleJest` | public | HTML | 2026-03-23 | 124 KB | |
+| 13 | `SimpleMongoose` | public | TypeScript | 2026-02-18 | 9 KB | |
+| 14 | `simple-graphql` | public | TypeScript | 2026-02-10 | 79 KB | |
+| 15 | `TSIntro` | public | TypeScript | 2026-02-05 | 68 KB | |
+| 16 | `Simple-typescript` | public | JavaScript | 2026-01-28 | 17 KB | |
+| 17 | `Simple-express-server` | public | JavaScript | 2026-01-18 | 15 KB | assignment submission — `route.js` + `index.js` |
+| 18 | `Simple-jenkins-pipeline-for-simple-pytest` | public | — | 2026-01-02 | 2 KB | "A pipeline built for continously testing ops.py" |
+| 19 | `Simple-Pytest` | public | Python | 2026-01-02 | 2 KB | |
+| 20 | `Yonose-Realm` | 🔒 private | — | 2025-12-10 | 106 KB | "My Obsidian files" |
+| 21 | `PostgresCapitalProject` | public | CSS | 2025-11-07 | 2.8 MB | capitals quiz game |
+| 22 | `DG-Library` | public | CSS | 2025-10-27 | 5 KB | |
+| 23 | `BSUBlogPage` | public | EJS | 2025-10-22 | 14.4 MB | Express + Node + EJS blog platform |
+| 24 | `Temp` | public | Vue | 2025-10-22 | 15.2 MB | "Needed to learn forking" |
+
+Plus **4 repositories the account can access as a collaborator**
+(`gh api 'user/repos?per_page=100&affiliation=owner,collaborator,organization_member&sort=updated' --paginate`
+→ **28 total**, none of them forks):
 
 | Repository | Visibility | Language | Last push |
 | --- | --- | --- | --- |
@@ -580,9 +591,12 @@ Plus **4 repositories on which the account is a collaborator** (returned by
 | `code50/232438192` | 🔒 private | C | 2026-08-27 |
 | `JaxT05/CS416-Project1-Ethernet-Switching` | public | Java | 2026-03-30 |
 
-`gh api user/orgs` returns **0** entries, but that is a scope artefact: the stored token has no
-`read:org`. The private collaborator repos above prove the account does belong to something. To see
-real org membership, re-auth with org scope: `gh auth refresh -h github.com -s read:org`.
+`gh api user/orgs` → **0**, and now that the token has `read:org` this is authoritative: the account
+belongs to no organisation; the `CS495-498` / `code50` access above is per-repository collaboration,
+not membership.
+
+> `PersonalSite` reports `diskUsage = 0 KB` despite having commits — GitHub rounds tiny repositories
+> down. `isEmpty=false` is the field that matters.
 
 
 
