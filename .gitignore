@@ -2,9 +2,19 @@
 /docs/humanexample/
 /docs/templates/
 
+# private personal documents and Cline prompt/report artifacts, never on the public remote
+personal-contacts/
+personalcontext/
+docs/prompts/
+docs/reports/
+
 node_modules/
+.next/
+out/
 dist/
 build/
+next-env.d.ts
+*.tsbuildinfo
 .vscode/*
 !.vscode/extensions.json
 .env
