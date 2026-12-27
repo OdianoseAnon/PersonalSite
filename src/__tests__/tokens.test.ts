@@ -64,6 +64,16 @@ function hue(hex: string): number {
   return (raw * 60 + 360) % 360;
 }
 
+function saturation(hex: string): number {
+  const [r, g, b] = toRgb(hex);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  if (delta === 0) return 0;
+  const lightness = (max + min) / 2;
+  return delta / (1 - Math.abs(2 * lightness - 1));
+}
+
 function huesByTheme(theme: (typeof THEMES)[number]): Record<string, number> {
   return Object.fromEntries(
     ROLES.map((role) => [role, hue(palettes[`${role}/${theme}`]['--accent'])]),
@@ -159,19 +169,20 @@ describe('tokens.css palettes', () => {
   });
 });
 
-describe('frontend river delta palette', () => {
+describe('frontend poppy palette', () => {
   // The seventh mode must never read as a clone of `bi` or `research`, so its accent stays at least 60 degrees
-  // of hue from both in each theme. Light mode paints the delta from the satellite frame: pale bone and sand bars
-  // carry the surfaces, a deep umber-bronze bank carries the accent and the turquoise channel sits in
-  // `--accent-2`. The umber is wedged on purpose: `qa` red at 358.2 and `dataquality` amber at 39.1 own the arcs
-  // either side of it, so the only light hue that clears both by 20 degrees is the sliver from 18.2 to 19.1.
-  // Dark mode keeps the pale gold, because the dark warm arc is shut: `qa` dark at 4.5 and `dataquality` dark at
-  // 38.7 leave no 20 degree gap for an umber to sit in, and `bi` and `research` take the cool half. Green, mint,
-  // emerald and teal occupy hue 100 to 195, so no frontend surface may sit there and the turquoise stays secondary.
+  // of hue from both in each theme. Light mode paints palette #2748 on warm cream: espresso ink carries body copy,
+  // a saturated poppy vermilion carries `--accent`, and alizarin crimson carries `--accent-2` for the emblem and
+  // other decorative marks. The poppy is wedged between the `qa` red at 358.2 and the `dataquality` amber at 39.1,
+  // so it has to stay inside the 18.2 to 19.1 sliver while clearing both roles by 20 degrees. Dark mode keeps the
+  // pale gold because the dark warm arc is shut: `qa` dark at 4.5 and `dataquality` dark at 38.7 leave no 20
+  // degree gap for an orange to sit in, and `bi` and `research` take the cool half. Green, mint, emerald and teal
+  // occupy hue 100 to 195, so no frontend surface may sit there and the dark secondary stays turquoise.
   const LOCKOUT = ['bi', 'research'] as const;
   const GREEN_BAND = { from: 100, to: 195 };
-  const BANK_WINDOW = { from: 18, to: 19.1 };
+  const POPPY_ARC = { from: 10, to: 30 };
   const NIGHT_GOLD = { from: 59, to: 88 };
+  const ALIZARIN_ARC = { from: 345, to: 360 };
   const CHANNEL_CYAN = { from: 175, to: 210 };
   const SAND = { from: 25, to: 50 };
 
@@ -186,10 +197,11 @@ describe('frontend river delta palette', () => {
     }
   });
 
-  it('wedges the light umber bronze between the qa red and the dataquality amber', () => {
+  it('wedges the light poppy vermilion between the qa red and the dataquality amber', () => {
     const accent = palettes['frontend/light']['--accent'];
-    expect(hue(accent)).toBeGreaterThanOrEqual(BANK_WINDOW.from);
-    expect(hue(accent)).toBeLessThanOrEqual(BANK_WINDOW.to);
+    expect(hue(accent)).toBeGreaterThanOrEqual(POPPY_ARC.from);
+    expect(hue(accent)).toBeLessThanOrEqual(POPPY_ARC.to);
+    expect(saturation(accent), 'poppy saturation').toBeGreaterThanOrEqual(0.75);
     for (const neighbour of ['qa', 'dataquality']) {
       expect(
         hueGap(accent, palettes[`${neighbour}/light`]['--accent']),
@@ -198,7 +210,7 @@ describe('frontend river delta palette', () => {
     }
   });
 
-  it('keeps the dark gold because the dark warm arc leaves no room for an umber', () => {
+  it('keeps the dark gold because the dark warm arc leaves no room for a warm accent', () => {
     const accent = palettes['frontend/dark']['--accent'];
     expect(hue(accent)).toBeGreaterThanOrEqual(NIGHT_GOLD.from);
     expect(hue(accent)).toBeLessThanOrEqual(NIGHT_GOLD.to);
@@ -208,13 +220,22 @@ describe('frontend river delta palette', () => {
     ).toBeLessThan(40);
   });
 
-  it('runs the turquoise channel at least 45 degrees off the accent in both themes', () => {
-    for (const theme of THEMES) {
-      const palette = palettes[`frontend/${theme}`];
-      expect(hue(palette['--accent-2']), theme).toBeGreaterThanOrEqual(CHANNEL_CYAN.from);
-      expect(hue(palette['--accent-2']), theme).toBeLessThanOrEqual(CHANNEL_CYAN.to);
-      expect(hueGap(palette['--accent'], palette['--accent-2']), theme).toBeGreaterThanOrEqual(45);
-    }
+  it('paints the light secondary alizarin crimson and keeps the dark channel turquoise', () => {
+    const light = palettes['frontend/light'];
+    expect(hue(light['--accent-2']), 'light accent-2').toBeGreaterThanOrEqual(ALIZARIN_ARC.from);
+    expect(hue(light['--accent-2']), 'light accent-2').toBeLessThanOrEqual(ALIZARIN_ARC.to);
+    expect(hueGap(light['--accent'], light['--accent-2']), 'light accent vs accent-2').toBeGreaterThanOrEqual(
+      20,
+    );
+    expect(
+      contrast(light['--accent-2'], light['--surface']),
+      'light accent-2/surface',
+    ).toBeGreaterThanOrEqual(4.5);
+
+    const dark = palettes['frontend/dark'];
+    expect(hue(dark['--accent-2']), 'dark accent-2').toBeGreaterThanOrEqual(CHANNEL_CYAN.from);
+    expect(hue(dark['--accent-2']), 'dark accent-2').toBeLessThanOrEqual(CHANNEL_CYAN.to);
+    expect(hueGap(dark['--accent'], dark['--accent-2']), 'dark accent vs accent-2').toBeGreaterThanOrEqual(45);
   });
 
   it('keeps every frontend surface out of the green, mint and teal band', () => {
@@ -230,7 +251,7 @@ describe('frontend river delta palette', () => {
     }
   });
 
-  it('builds the light surfaces from bone and sand rather than a cool wash', () => {
+  it('builds the light surfaces from warm cream and sand rather than a cool wash', () => {
     const palette = palettes['frontend/light'];
     for (const name of ['--surface', '--surface-2', '--accent-soft']) {
       const value = hue(palette[name]);
@@ -239,7 +260,7 @@ describe('frontend river delta palette', () => {
     }
   });
 
-  it('holds the light delta at high contrast instead of a washed-out pastel', () => {
+  it('holds the light poppy at high contrast instead of a washed-out pastel', () => {
     const palette = palettes['frontend/light'];
     expect(contrast(palette['--accent'], palette['--surface']), 'accent/surface').toBeGreaterThanOrEqual(
       5.5,
