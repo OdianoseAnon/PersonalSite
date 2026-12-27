@@ -46,6 +46,12 @@ export function rankByRole<T extends Weighted>(records: T[], role: RoleId): T[] 
     .map((entry) => entry.record);
 }
 
+/** Keeps the entries one mode may read: an entry that names its roles renders in those modes only, an entry
+ * without a roles list renders in all seven. Used for the frontend only design internship. */
+export function experienceInScope(entries: ExperienceEntry[], role: RoleId): ExperienceEntry[] {
+  return entries.filter((entry) => !entry.roles || entry.roles.includes(role));
+}
+
 /** Pins the Undergraduate Researcher entry first, then ranks everything else by role weight. */
 export function orderExperience(entries: ExperienceEntry[], role: RoleId): ExperienceEntry[] {
   const ranked = rankByRole(entries, role);
@@ -58,7 +64,7 @@ export function orderExperience(entries: ExperienceEntry[], role: RoleId): Exper
 export function selectRoleContent(cv: CvData = cvData, modeSlug: string = DEFAULT_ROLE): RoleContent {
   const mode = roleModes[resolveRoleId(modeSlug)];
   const role = mode.id;
-  const experience = orderExperience(cv.experience, role);
+  const experience = orderExperience(experienceInScope(cv.experience, role), role);
 
   return {
     mode,

@@ -581,8 +581,8 @@ describe('Red Elephant frontend resume', () => {
   it('ships as odianose-anon-redelephant.pdf and opens with the frontend title', () => {
     expect(resumePdfs.frontend).toBe('/resume/odianose-anon-redelephant.pdf');
     expect(resumePdfFor('frontend')).toBe('/resume/odianose-anon-redelephant.pdf');
-    expect(doc.lines[1]).toEqual({ kind: 'role', text: 'Frontend Engineer and Web Developer' });
-    expect(doc.title).toBe('Odianose J. Anon resume for Frontend Engineer and Web Developer');
+    expect(doc.lines[1]).toEqual({ kind: 'role', text: 'Web Developer / Frontend Engineer' });
+    expect(doc.title).toBe('Odianose J. Anon resume for Web Developer / Frontend Engineer');
   });
 
   it('holds to exactly one page at the 12 pt floor inside the 0.4 inch margins', () => {

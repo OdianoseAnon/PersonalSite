@@ -96,6 +96,23 @@ export const cvData: CvData = {
       emphasis: { research: 5, data: 5, bi: 5, dataquality: 5, qa: 5, support: 5, frontend: 5 },
     },
     {
+      id: 'ofure',
+      role: 'Design Intern',
+      org: 'Ofure Global International Services',
+      start: 'Apr 2023',
+      end: 'Aug 2023',
+      tier: 'primary',
+      roles: ['frontend'],
+      summary:
+        'Design intern who prototyped client facing web layouts in Figma and handed approved mockups to the senior developers who built them.',
+      bullets: [
+        'Prototyped and wireframed client facing web layouts in Figma to establish clear navigation, visual hierarchy, and mobile responsiveness before development.',
+        'Partnered with senior developers to translate approved Figma mockups into reusable React frontend components while matching brand guidelines.',
+        'Participated in regular design reviews, incorporating stakeholder feedback quickly to keep client deliverables on schedule.',
+      ],
+      emphasis: { frontend: 4 },
+    },
+    {
       id: 'ta',
       role: 'Teaching Assistant',
       org: 'Department of Computer Science · Ball State University',

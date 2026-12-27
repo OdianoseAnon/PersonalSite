@@ -103,12 +103,12 @@ export const roleModes: Record<RoleId, RoleMode> = {
   },
   frontend: {
     id: 'frontend',
-    label: 'Frontend Engineer and Web Developer',
+    label: 'Web Developer / Frontend Engineer',
     shortLabel: 'Frontend',
     descriptor: 'interfaces · accessibility · builds',
     summary: [
-      'Client facing web applications succeed when interfaces stay accessible, responsive, and maintainable across devices.',
-      'We translate wireframes and design systems into reusable frontend components, connect clean API contracts and content workflows, and ship automated builds that teams can update reliably.',
+      'We make decisions on how layout, contrast, visual hierarchy, and button placement can improve a user experience navigating a website.',
+      'From Figma prototypes to fully deployed pages, web developers ensure responsive and accessible designs and communicate with the backend through HTTP requests and API calls.',
     ],
     eyebrow: 'Frontend & Design',
     roleFit:

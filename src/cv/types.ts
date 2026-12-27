@@ -43,6 +43,9 @@ export interface ExperienceEntry {
   start: string;
   end: string;
   tier: 'primary' | 'secondary';
+  /** When present, the entry renders only in these modes, for example a design internship that only the
+   * frontend deck claims. Absent means every mode reads the entry. */
+  roles?: RoleId[];
   summary: string;
   bullets: string[];
   emphasis: Emphasis;

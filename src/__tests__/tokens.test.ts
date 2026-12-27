@@ -148,6 +148,23 @@ describe('tokens.css palettes', () => {
   });
 });
 
+describe('frontend autumn palette', () => {
+  // The seventh mode sits in the only warm hue window the guardrail leaves open: amber above the amber brown of
+  // dataquality, with a terracotta secondary that carries no accent duty.
+  it('keeps the frontend accent in the warm autumn amber window with a terracotta secondary', () => {
+    const light = palettes['frontend/light'];
+    const dark = palettes['frontend/dark'];
+    expect(hue(light['--accent'])).toBeGreaterThanOrEqual(52);
+    expect(hue(light['--accent'])).toBeLessThanOrEqual(70);
+    expect(hue(dark['--accent'])).toBeGreaterThanOrEqual(58);
+    expect(hue(dark['--accent'])).toBeLessThanOrEqual(70);
+    expect(hue(light['--accent-2'])).toBeGreaterThanOrEqual(12);
+    expect(hue(light['--accent-2'])).toBeLessThanOrEqual(26);
+    expect(hue(dark['--accent-2'])).toBeGreaterThanOrEqual(12);
+    expect(hue(dark['--accent-2'])).toBeLessThanOrEqual(26);
+  });
+});
+
 describe('shared motion and footprint tokens', () => {
   it('defines the motion, control and ring tokens once in :root', () => {
     const root = tokensCss.match(/:root\s*\{([\s\S]*?)\}/)?.[1] ?? '';

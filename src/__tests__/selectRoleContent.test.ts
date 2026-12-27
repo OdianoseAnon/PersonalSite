@@ -10,7 +10,14 @@ import {
   roleModeList,
   roleModes,
 } from '../modes/roleModes';
-import { COURSEWORK_LIMIT, EXPERIENCE_LEAD_ID, PROJECT_LIMIT, rankByRole, selectRoleContent } from '../modes/selectRoleContent';
+import {
+  COURSEWORK_LIMIT,
+  EXPERIENCE_LEAD_ID,
+  PROJECT_LIMIT,
+  experienceInScope,
+  rankByRole,
+  selectRoleContent,
+} from '../modes/selectRoleContent';
 
 describe('roleModes registry', () => {
   it('registers seven distinct modes in the documented order', () => {
@@ -31,6 +38,15 @@ describe('roleModes registry', () => {
         expect(sentence, mode.id).not.toMatch(/\b(I|my|me)\b/);
       }
     }
+  });
+
+  it('labels the frontend mode Web Developer / Frontend Engineer with the supplied two sentence summary', () => {
+    expect(roleModes.frontend.label).toBe('Web Developer / Frontend Engineer');
+    expect(roleModes.frontend.shortLabel).toBe('Frontend');
+    expect(roleModes.frontend.summary).toEqual([
+      'We make decisions on how layout, contrast, visual hierarchy, and button placement can improve a user experience navigating a website.',
+      'From Figma prototypes to fully deployed pages, web developers ensure responsive and accessible designs and communicate with the backend through HTTP requests and API calls.',
+    ]);
   });
 
   it('resolves unknown, empty and null slugs to the documented default', () => {
@@ -214,7 +230,7 @@ describe('selectRoleContent', () => {
         true,
       );
       expect(content.experiencePrimary.length + content.experienceSecondary.length).toBe(
-        cvData.experience.length,
+        cvData.experience.filter((entry) => !entry.roles || entry.roles.includes(role)).length,
       );
     }
     expect(
@@ -235,6 +251,26 @@ describe('selectRoleContent', () => {
       expect(content.experiencePrimary[0].role, role).toBe('Undergraduate Researcher');
     }
     expect(EXPERIENCE_LEAD_ID).toBe('lab');
+  });
+
+  it('scopes the Ofure design internship to the frontend mode and places it second', () => {
+    const primary = (role: RoleId) =>
+      selectRoleContent(cvData, role).experiencePrimary.map((entry) => entry.id);
+    expect(primary('frontend')).toEqual(['lab', 'ofure', 'ta']);
+    expect(
+      selectRoleContent(cvData, 'frontend').experienceSecondary.map((entry) => entry.id),
+    ).toEqual(['independent']);
+    for (const role of ROLE_IDS.filter((id) => id !== 'frontend')) {
+      expect(primary(role), role).not.toContain('ofure');
+    }
+    expect(experienceInScope(cvData.experience, 'frontend')).toHaveLength(cvData.experience.length);
+    expect(experienceInScope(cvData.experience, 'bi')).toHaveLength(cvData.experience.length - 1);
+    const ofure = cvData.experience.find((entry) => entry.id === 'ofure');
+    expect(ofure?.roles).toEqual(['frontend']);
+    expect(ofure?.role).toBe('Design Intern');
+    expect(ofure?.org).toBe('Ofure Global International Services');
+    expect(ofure?.start).toBe('Apr 2023');
+    expect(ofure?.end).toBe('Aug 2023');
   });
 
   it('is deterministic and does not mutate the source data', () => {

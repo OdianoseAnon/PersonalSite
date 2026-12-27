@@ -42,11 +42,14 @@ disclosed behind a slot in every mode.
 | `support` | Teaching Assistant → Undergraduate Researcher | Independent Study |
 | `bi` | Undergraduate Researcher → Teaching Assistant | Independent Study |
 | `qa` | Teaching Assistant → Undergraduate Researcher | Independent Study |
-| `frontend` | Undergraduate Researcher (Cohen Lab) → Teaching Assistant | Independent Study |
+| `frontend` | Undergraduate Researcher (Cohen Lab) → Design Intern (Ofure Global International Services) → Teaching Assistant | Independent Study |
 
-`frontend` is the one mode whose resume carries a record the web page does not: the design internship at Ofure
-Global International Services sits on `odianose-anon-redelephant.pdf` only, because `cvData.experience` holds no
-Ofure entry and the about paragraph names it instead.
+`frontend` is the one mode that carries the design internship at Ofure Global International Services, on the web
+page and on `odianose-anon-redelephant.pdf` alike. The `ofure` record in `cvData.experience` names
+`roles: ['frontend']`, and `experienceInScope` in `src/modes/selectRoleContent.ts` drops every entry whose roles
+list does not include the active mode, so the other six modes read exactly the three records they read before.
+The record scores `frontend` 4, which ranks it below the pinned Undergraduate Researcher entry and above the
+Teaching Assistant entry, both of which stay first and third.
 
 ## 3. Mission-select projects (the three that prove the role, role-ordered)
 
@@ -105,7 +108,16 @@ the fallback. Contrast and accent-hue separation are asserted in `src/__tests__/
 | `support` | `#4A2BE8` | `#B39BFF` | violet |
 | `bi` | `#056B34` | `#3ADF8C` | green |
 | `qa` | `#C2181D` | `#FF5446` | red |
-| `frontend` | `#A3168A` | `#F58BD8` | magenta |
+| `frontend` | `#6A6410` | `#CDCE42` | amber gold |
+
+The `frontend` pair is the autumn sunlight palette: deep amber gold `#6A6410` on sunlit cream `#FAF4E7` in the
+light theme, sunlit gold `#CDCE42` on warm near black `#14100A` in the dark theme, with terracotta secondaries
+`#9A3A10` and `#EE9464` carrying the secondary marks. The guardrail that keeps every accent at least 20° of hue
+from every other accent in the same theme leaves the seventh mode one warm window to live in: above
+`dataquality` (hue 31.9 light, 38.7 dark) and below `bi` (147.6 light, 149.8 dark). That puts the amber at hue
+56.0 light and 60.4 dark, at least 20.8° from the nearest accent, 5.56 and 11.28 contrast against its own
+surface. A terracotta accent in the 17 to 22 range would sit on top of `dataquality` and `qa`, so terracotta
+carries the `--accent-2` slot instead, where no hue separation is required.
 
 ## 6. External URLs: verified targets and pending ones
 
