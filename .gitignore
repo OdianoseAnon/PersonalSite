@@ -8,6 +8,9 @@ personalcontext/
 docs/prompts/
 docs/reports/
 
+# generated resume PDFs are rebuilt locally with npm run resumes, never on the public remote
+/public/resume/
+
 node_modules/
 .next/
 out/
