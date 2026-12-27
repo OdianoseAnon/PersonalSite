@@ -56,9 +56,6 @@ Recruiter CV for seven job families, each with its own colour palette, its own p
 - `npm run lint` lints the project.
 - `npm run resumes` regenerates the resume PDFs in `public/resume/`.
 
-## Files kept out of version control
+## Security and ignored files
 
-- `public/resume/` holds the generated resume PDFs.
-- `personal-contacts/` and `personalcontext/` hold private contact and background notes.
-- `docs/prompts/` and `docs/reports/` hold working notes.
-- `.env*` holds local environment values.
+Certain file types and local directories are excluded from version control as a security measure, including `.env` files and other files that typically hold secrets or personal details.
