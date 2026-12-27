@@ -287,7 +287,7 @@ export const cvData: CvData = {
       tech: ['HTML', 'CSS', 'JavaScript', 'Decap CMS'],
       outcome: 'Every content update publishes straight from the repository through GitHub Pages.',
       surface: 'Content management',
-      url: TODO_URL,
+      url: 'https://impressedbyrenee.yonosea.workers.dev/',
       emphasis: { frontend: 5 },
     },
   ],

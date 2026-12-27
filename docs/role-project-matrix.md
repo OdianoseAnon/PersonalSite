@@ -157,7 +157,8 @@ the green band and pins the two `dataquality` golds within 8° of each other.
 
 ## 6. External URLs: verified targets and pending ones
 
-LinkedIn, GitHub and the two email compose routes are verified targets in `src/cv/links.ts`:
+LinkedIn, GitHub and the two email compose routes in `src/cv/links.ts`, plus the Impressed by Renee homepage in
+`src/cv/cvData.ts`, are verified targets:
 
 | Destination | Where it appears | Value |
 | --- | --- | --- |
@@ -165,6 +166,7 @@ LinkedIn, GitHub and the two email compose routes are verified targets in `src/c
 | GitHub repositories | Navbar icon, contact dialog | `https://github.com/OdianoseAnon/` |
 | Outlook Web compose | Contact dialog, first row | `https://outlook.office.com/mail/deeplink/compose?to=odianose.anon@bsu.edu&subject=Potential%20Recruiter%20Inquiry` |
 | Mail app compose fallback | Contact dialog, second row | `mailto:odianose.anon@bsu.edu?subject=Potential%20Recruiter%20Inquiry` |
+| M12 Impressed by Renee project page | Frontend mission deck card | `https://impressedbyrenee.yonosea.workers.dev/` |
 
 The contact dialog prints `odianose.anon@bsu.edu` and the one location line `Based in Muncie, IN.` above those
 four rows. It carries no referee line, no LinkedIn note, no copy button and no note hint: every element in the
@@ -184,7 +186,7 @@ card renders as a plain card and a publication renders with no link. Nothing on 
 | M02 PirateLab project page | Mission deck card | `TODO_URL` |
 | M03 Solar Cost Model project page | Mission deck card | `TODO_URL` |
 | M04 Progress Tracker project page | Mission deck card | `TODO_URL` |
-| M05 to M12 project pages | Mission deck cards, whichever three the mode ranks | `TODO_URL` |
+| M05 to M11 project pages | Mission deck cards, whichever three the mode ranks | `TODO_URL` |
 
 The resume download is no longer pending. `resumePdfFor(role)` in `src/resume/resumeFiles.ts` points at
 `/resume/odianose-anon-<role>.pdf`, except `frontend`, which publishes as
