@@ -108,16 +108,18 @@ the fallback. Contrast and accent-hue separation are asserted in `src/__tests__/
 | `support` | `#4A2BE8` | `#B39BFF` | violet |
 | `bi` | `#056B34` | `#3ADF8C` | green |
 | `qa` | `#C2181D` | `#FF5446` | red |
-| `frontend` | `#6A6410` | `#CDCE42` | amber gold |
+| `frontend` | `#0D7414` | `#56D95E` | spring green |
 
-The `frontend` pair is the autumn sunlight palette: deep amber gold `#6A6410` on sunlit cream `#FAF4E7` in the
-light theme, sunlit gold `#CDCE42` on warm near black `#14100A` in the dark theme, with terracotta secondaries
-`#9A3A10` and `#EE9464` carrying the secondary marks. The guardrail that keeps every accent at least 20° of hue
-from every other accent in the same theme leaves the seventh mode one warm window to live in: above
-`dataquality` (hue 31.9 light, 38.7 dark) and below `bi` (147.6 light, 149.8 dark). That puts the amber at hue
-56.0 light and 60.4 dark, at least 20.8° from the nearest accent, 5.56 and 11.28 contrast against its own
-surface. A terracotta accent in the 17 to 22 range would sit on top of `dataquality` and `qa`, so terracotta
-carries the `--accent-2` slot instead, where no hue separation is required.
+The `frontend` pair is the spring palette: spring leaf green `#0D7414` on light green paper `#F5F9F0` in the
+light theme, bright spring green `#56D95E` on near black green `#0B120D` in the dark theme, with blossom pinks
+`#A63D6B` and `#F09ABF` carrying the secondary marks. The guardrail that keeps every accent at least 20° of hue
+from every other accent in the same theme leaves the seventh mode one green window to live in: above `bi`
+(hue 147.6 light, 149.8 dark) and below `research` (186.2 light, 185.7 dark). The four greens and teals that
+were offered for this pass do not fit that window: `#15803D` sits 5.2° from `bi` in the light theme, `#4ADE80`
+7.9° and `#34D399` 8.3° in the dark theme, and teal `#0F766E` sits 10.8° from `research`. The spring leaf pair
+that does fit lands at hue 124.1 light and 123.7 dark, 23.6° and 26.2° from the nearest accent, at 5.59 and
+10.38 contrast against its own surface and 5.96 and 10.34 against its on-accent. Blossom carries the
+`--accent-2` slot, where no hue separation is required.
 
 ## 6. External URLs: verified targets and pending ones
 

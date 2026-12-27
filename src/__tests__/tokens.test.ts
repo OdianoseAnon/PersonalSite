@@ -148,20 +148,22 @@ describe('tokens.css palettes', () => {
   });
 });
 
-describe('frontend autumn palette', () => {
-  // The seventh mode sits in the only warm hue window the guardrail leaves open: amber above the amber brown of
-  // dataquality, with a terracotta secondary that carries no accent duty.
-  it('keeps the frontend accent in the warm autumn amber window with a terracotta secondary', () => {
+describe('frontend spring palette', () => {
+  // The seventh mode lives in the only green window the guardrail leaves open: above the pine green of `bi`
+  // (hue 147.6 light, 149.8 dark) and clear of the teal of `research` (186.2 / 185.7), because the emerald and
+  // mint greens offered for this pass sit within 9 degrees of `bi` and the teal within 11 of `research`. A
+  // blossom secondary carries no accent duty.
+  it('keeps the frontend accent in the spring leaf window with a blossom secondary', () => {
     const light = palettes['frontend/light'];
     const dark = palettes['frontend/dark'];
-    expect(hue(light['--accent'])).toBeGreaterThanOrEqual(52);
-    expect(hue(light['--accent'])).toBeLessThanOrEqual(70);
-    expect(hue(dark['--accent'])).toBeGreaterThanOrEqual(58);
-    expect(hue(dark['--accent'])).toBeLessThanOrEqual(70);
-    expect(hue(light['--accent-2'])).toBeGreaterThanOrEqual(12);
-    expect(hue(light['--accent-2'])).toBeLessThanOrEqual(26);
-    expect(hue(dark['--accent-2'])).toBeGreaterThanOrEqual(12);
-    expect(hue(dark['--accent-2'])).toBeLessThanOrEqual(26);
+    expect(hue(light['--accent'])).toBeGreaterThanOrEqual(118);
+    expect(hue(light['--accent'])).toBeLessThanOrEqual(127);
+    expect(hue(dark['--accent'])).toBeGreaterThanOrEqual(118);
+    expect(hue(dark['--accent'])).toBeLessThanOrEqual(129);
+    expect(hue(light['--accent-2'])).toBeGreaterThanOrEqual(325);
+    expect(hue(light['--accent-2'])).toBeLessThanOrEqual(345);
+    expect(hue(dark['--accent-2'])).toBeGreaterThanOrEqual(325);
+    expect(hue(dark['--accent-2'])).toBeLessThanOrEqual(345);
   });
 });
 
