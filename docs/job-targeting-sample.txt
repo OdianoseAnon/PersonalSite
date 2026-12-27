@@ -1,0 +1,156 @@
+CURATED SAMPLE OF RECURRING ENTRY LEVEL, OPT AND TEMP POSTINGS
+
+Purpose
+This file records the duty and tool phrases that keep showing up in entry level, OPT friendly and
+short term contract postings for the six role modes, and ties each pattern to the CV evidence that
+answers it. It exists because live sampling was blocked during this pass: indeed.com and the Ball
+State careers board both returned HTTP 403, so nothing here is a quoted or copied posting. Treat
+every line as a paraphrase of a recurring pattern, and re-sample from live boards if a decision
+depends on volume or frequency.
+
+How to use it
+For each mode the block lists the job titles, the duties that repeat, the tools named, and the CV
+records that already answer them. The role mode at ?mode=<id> already ranks those records first, so
+the matching PDF at /resume/odianose-anon-<id>.pdf needs no manual editing.
+
+RESEARCH ASSISTANT
+
+Titles: Research Assistant, Undergraduate Research Assistant, Student Research Analyst, Lab Assistant,
+Research Technician, Data Research Assistant.
+
+Recurring duties
+Clean and merge source datasets into one analysable table.
+Read literature and turn findings into codebooks, rubrics or scoring criteria.
+Run experiments, log parameters, keep results reproducible.
+Write up methods and produce figures for a paper or a poster.
+Support a graduate student or faculty member on a funded project.
+
+Tools named: Python, Pandas, R, Stata, SPSS, Excel, LaTeX, Git, Jupyter, SQL.
+
+CV evidence that answers it
+Cohen Research Lab: 214 datasets consolidated into one relational database with Python and Pandas.
+Dozens of peer reviewed studies turned into a scoring rubric for peacebuilding models.
+Monte Carlo Tree Search runs logged with settings so each result can be reproduced.
+IDEA 2026 paper accepted on reported confidence in large language models.
+CS 466 New Trends in AI, CS 499 Independent Study, CS 380 Theory of Computation.
+Skills groups led by Methods then Scientific.
+
+DATA ANALYST
+
+Titles: Data Analyst, Junior Data Analyst, Business Data Analyst, Reporting Analyst, Data Technician,
+Analytics Associate, Data Quality Analyst.
+
+Recurring duties
+Pull and join data from APIs, exports and relational databases.
+Clean, validate and type incoming records before analysis.
+Build queries, views and repeatable reports that other people can rerun.
+Explain a metric and its movement to a non technical reader.
+Document definitions so two reports agree with each other.
+
+Tools named: SQL, PostgreSQL, MySQL, Excel, Python, Pandas, Power BI, Tableau, Looker, Git.
+
+CV evidence that answers it
+M01 Automated Data Pipeline: a Python package that sanitises JSON API payloads before PostgreSQL, with
+CI checks on every push.
+Cohen Research Lab: 214 datasets merged into one relational database and evaluation rubric work.
+M03 Solar Cost Model: daily Python model across 36 data center sites.
+CS 421 Data Analytics, CS 418 Database Design, DANA 100 Data Analytics Foundations.
+Skills groups led by Languages then Data engineering.
+
+AUTOMATION ENGINEER
+
+Titles: Automation Engineer, Junior DevOps Engineer, QA Automation Engineer, Platform Technician,
+Infrastructure Support Engineer, Build and Release Assistant, Scripting Technician.
+
+Recurring duties
+Replace manual steps with scripts other people can run unattended.
+Keep pipelines green and diagnose failures from logs.
+Maintain servers, containers, virtual machines and backups.
+Package and deploy an application, then prove the deployment still works.
+Write setup notes so the next person can rebuild the environment.
+
+Tools named: Python, Bash, Git, Docker, Linux, Jenkins, Proxmox, Ansible, Terraform, REST APIs, CI/CD.
+
+CV evidence that answers it
+M02 PirateLab, self hosted cloud: Proxmox VE, isolated Linux containers, Docker environments, backup
+targets and routine health tests.
+M01 Automated Data Pipeline: Python packaging plus CI checks gating each deployment.
+Teaching Assistant: Python progress tracking tool that turns submissions into a live readiness dashboard.
+CS 495 Software Engineering I, CS 316 Operating Systems and Networks, CS 222 Advanced Programming.
+Skills groups led by Data engineering then Languages.
+
+SOLUTIONS ARCHITECT
+
+Titles: Solutions Architect, Associate Solutions Engineer, Junior Systems Engineer, Technical Solutions
+Analyst, Cloud Support Associate, Network Support Technician, Implementation Engineer.
+
+Recurring duties
+Translate a stated requirement into components, interfaces and a deployment plan.
+Set up and document networks, hosts, containers and access rules.
+Explain tradeoffs between cost, reliability and effort to a mixed audience.
+Support a product after go live and trace faults across hosts and services.
+Harden systems and check that permissions match the stated design.
+
+Tools named: Linux, Docker, networking, TCP/IP, DNS, VLANs, virtualisation, Proxmox, cloud consoles,
+Git, REST, SQL, Python, Bash.
+
+CV evidence that answers it
+M02 PirateLab, self hosted cloud: virtualisation, isolated Linux containers, Docker and backup targets.
+M01 Automated Data Pipeline: API payload handling into PostgreSQL with documented deployments.
+CS 416 Computer Networks and Distributed Systems, CS 316 Operating Systems and Networks, CS 322
+Secure Software Development, CS 311 / 312 Web and Mobile Development.
+Skills groups led by Data engineering then Languages.
+
+BUSINESS INTELLIGENCE
+
+Titles: Business Intelligence Analyst, BI Developer, Reporting and Insights Analyst, Operations Analyst,
+Junior Analytics Consultant, Dashboard Developer.
+
+Recurring duties
+Define a metric once, then build the dashboard that reports it.
+Model data into tables a reporting tool can query quickly.
+Investigate movement in a number and explain the drivers in plain words.
+Turn an operational process into a repeatable report for a decision maker.
+Check that the numbers in a report match the source system.
+
+Tools named: SQL, Power BI, Tableau, Excel, Python, R, Stata, PostgreSQL, ETL tools.
+
+CV evidence that answers it
+M03 Solar Cost Model: 36 data center sites modelled in Python, with $2.85B in solar build cost mapped
+across 8 African economies and written for a policy audience.
+Independent Study: academic home of that model, disclosed behind a slot on the site.
+M04 Progress Tracker: readiness view of 200+ students across three courses.
+M01 Automated Data Pipeline: clean typed rows arriving for downstream reporting.
+CS 421 Data Analytics, CS 445 Human Computer Interaction, DANA 100 Data Analytics Foundations.
+Skills groups led by Methods then Languages.
+
+QA TESTER
+
+Titles: QA Tester, Quality Assurance Analyst, Software Tester, Test Technician, QA Automation Analyst,
+Application Support Tester.
+
+Recurring duties
+Review requirements, then write cases that cover the normal path and the edges.
+Reproduce and document a defect so a developer can act on it.
+Grade results against an agreed rubric rather than a personal opinion.
+Automate repeatable checks and keep the regression set current.
+Track test progress and report readiness to whoever ships.
+
+Tools named: Python, Pytest, Jest, Selenium, Playwright, Git, Jenkins, SQL, Linux, Postman.
+
+CV evidence that answers it
+Teaching Assistant: ran code review and debugging sessions for more than 200 students, graded more
+than 200 assignments against the course rubric, and built the progress tracking tool behind M04.
+M04 Progress Tracker: Python tool with progress readouts for 200+ students across CS 120, CS 121 and
+CS 224.
+M01 Automated Data Pipeline: CI checks that gate each deployment.
+CS 322 Secure Software Development, CS 224 Design and Analysis of Algorithms, CS 495 Software
+Engineering I.
+Skills groups led by Languages then Data engineering.
+
+Source note for portfolio repositories
+Public repo names keep their literal spellings, for example SimpleRetrievalEngine, SimpleJest,
+Simple-Pytest, Simple-jenkins-pipeline-for-simple-pytest, Instaply, PostgresCapitalProject and the
+research data repository starting Auditing-Reported-Confidence. Rendered CV copy and generated resume
+text never use those spellings, so the punctuation guards in src/__tests__/copyPunctuation.test.ts
+and src/__tests__/resume.test.ts apply to copy and resume output, not to repository names.
