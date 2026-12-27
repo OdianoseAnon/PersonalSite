@@ -28,53 +28,53 @@ export const cvData: CvData = {
     concentrations: [
       {
         label: 'Data Analytics and Machine Learning',
-        emphasis: { research: 4, data: 4, bi: 5, dataquality: 3, qa: 2, support: 2 },
+        emphasis: { research: 4, data: 4, bi: 5, dataquality: 3, qa: 2, support: 2, frontend: 2 },
       },
       {
         label: 'Cybersecurity and Infrastructure',
-        emphasis: { support: 5, qa: 4, dataquality: 4, research: 2, bi: 2, data: 1 },
+        emphasis: { support: 5, qa: 4, dataquality: 4, research: 2, bi: 2, data: 1, frontend: 1 },
       },
       {
         label: 'Web and Mobile Application Development',
-        emphasis: { support: 4, qa: 3, dataquality: 3, research: 1, data: 1, bi: 1 },
+        emphasis: { support: 4, qa: 3, dataquality: 3, research: 1, data: 1, bi: 1, frontend: 5 },
       },
     ],
     honours: [
       {
         label: "Dean's List",
         detail: 'Spring 2024, Fall 2024, Fall 2025 and Spring 2026',
-        emphasis: { research: 3, data: 3, bi: 3, qa: 2, dataquality: 2, support: 2 },
+        emphasis: { research: 3, data: 3, bi: 3, qa: 2, dataquality: 2, support: 2, frontend: 3 },
       },
       {
         label: 'Global Presidential Scholars',
         detail: '2023 to present',
-        emphasis: { research: 2, data: 2, bi: 2, qa: 2, dataquality: 2, support: 2 },
+        emphasis: { research: 2, data: 2, bi: 2, qa: 2, dataquality: 2, support: 2, frontend: 2 },
       },
       {
         label: 'Ball State Top 100 Student Awards',
         detail: 'Nominated, Oct 2026',
-        emphasis: { research: 2, data: 2, bi: 2, qa: 2, dataquality: 2, support: 2 },
+        emphasis: { research: 2, data: 2, bi: 2, qa: 2, dataquality: 2, support: 2, frontend: 2 },
       },
     ],
     coursework: [
-      { id: 'cs466', code: 'CS 466', title: 'New Trends in AI', emphasis: { research: 5, data: 3, bi: 2, dataquality: 2, qa: 1, support: 1 } },
-      { id: 'cs499', code: 'CS 499', title: 'Independent Study', emphasis: { research: 4, data: 4, bi: 4, dataquality: 3, qa: 1, support: 1 } },
-      { id: 'cs421', code: 'CS 421', title: 'Data Analytics', emphasis: { data: 5, bi: 5, research: 4, dataquality: 2, qa: 2, support: 1 } },
-      { id: 'dana100', code: 'DANA 100', title: 'Data Analytics Foundations', emphasis: { data: 4, bi: 4, research: 2, dataquality: 1, qa: 1, support: 1 } },
-      { id: 'cs418', code: 'CS 418', title: 'Database Design', emphasis: { data: 5, bi: 4, dataquality: 3, support: 3, research: 2, qa: 2 } },
-      { id: 'cs224', code: 'CS 224', title: 'Design and Analysis of Algorithms', emphasis: { qa: 4, research: 3, data: 3, dataquality: 3, support: 2, bi: 2 } },
-      { id: 'cs495', code: 'CS 495', title: 'Software Engineering I', emphasis: { dataquality: 4, qa: 4, support: 3, data: 2, research: 1, bi: 1 } },
-      { id: 'cs322', code: 'CS 322', title: 'Secure Software Development', emphasis: { qa: 5, support: 5, dataquality: 2, research: 1, data: 1, bi: 1 } },
-      { id: 'cs416', code: 'CS 416', title: 'Computer Networks and Distributed Systems', emphasis: { support: 5, dataquality: 3, qa: 2, research: 1, data: 1, bi: 1 } },
-      { id: 'cs316', code: 'CS 316', title: 'Operating Systems and Networks', emphasis: { support: 5, dataquality: 4, qa: 2, research: 1, data: 1, bi: 1 } },
-      { id: 'cs222', code: 'CS 222', title: 'Advanced Programming', emphasis: { dataquality: 4, qa: 2, data: 2, support: 2, research: 1, bi: 1 } },
-      { id: 'cs380', code: 'CS 380', title: 'Theory of Computation', emphasis: { research: 3, qa: 2, data: 1, dataquality: 1, support: 1, bi: 1 } },
-      { id: 'cs445', code: 'CS 445', title: 'Human Computer Interaction', emphasis: { bi: 3, support: 2, qa: 2, data: 2, research: 1, dataquality: 1 } },
-      { id: 'cs311', code: 'CS 311 / 312', title: 'Web and Mobile Development', emphasis: { support: 4, qa: 2, dataquality: 2, data: 1, research: 1, bi: 1 } },
-      { id: 'cs121', code: 'CS 121', title: 'Object Oriented Programming', emphasis: { qa: 2, dataquality: 2, data: 1, support: 1, research: 1, bi: 1 } },
-      { id: 'ct111', code: 'CT 111', title: 'PC Hardware/Software Support', emphasis: { support: 5, qa: 2, dataquality: 1, data: 1, research: 1, bi: 1 } },
-      { id: 'ct210', code: 'CT 210', title: 'Data Networking 1', emphasis: { support: 5, qa: 2, dataquality: 1, data: 1, research: 1, bi: 1 } },
-      { id: 'ct211', code: 'CT 211', title: 'Systems Infrastructure 1', emphasis: { support: 5, qa: 2, dataquality: 1, data: 1, research: 1, bi: 1 } },
+      { id: 'cs466', code: 'CS 466', title: 'New Trends in AI', emphasis: { research: 5, data: 3, bi: 2, dataquality: 2, qa: 1, support: 1, frontend: 1 } },
+      { id: 'cs499', code: 'CS 499', title: 'Independent Study', emphasis: { research: 4, data: 4, bi: 4, dataquality: 3, qa: 1, support: 1, frontend: 1 } },
+      { id: 'cs421', code: 'CS 421', title: 'Data Analytics', emphasis: { data: 5, bi: 5, research: 4, dataquality: 2, qa: 2, support: 1, frontend: 2 } },
+      { id: 'dana100', code: 'DANA 100', title: 'Data Analytics Foundations', emphasis: { data: 4, bi: 4, research: 2, dataquality: 1, qa: 1, support: 1, frontend: 1 } },
+      { id: 'cs418', code: 'CS 418', title: 'Database Design', emphasis: { data: 5, bi: 4, dataquality: 3, support: 3, research: 2, qa: 2, frontend: 3 } },
+      { id: 'cs224', code: 'CS 224', title: 'Design and Analysis of Algorithms', emphasis: { qa: 4, research: 3, data: 3, dataquality: 3, support: 2, bi: 2, frontend: 2 } },
+      { id: 'cs495', code: 'CS 495', title: 'Software Engineering I', emphasis: { dataquality: 4, qa: 4, support: 3, data: 2, research: 1, bi: 1, frontend: 4 } },
+      { id: 'cs322', code: 'CS 322', title: 'Secure Software Development', emphasis: { qa: 5, support: 5, dataquality: 2, research: 1, data: 1, bi: 1, frontend: 3 } },
+      { id: 'cs416', code: 'CS 416', title: 'Computer Networks and Distributed Systems', emphasis: { support: 5, dataquality: 3, qa: 2, research: 1, data: 1, bi: 1, frontend: 2 } },
+      { id: 'cs316', code: 'CS 316', title: 'Operating Systems and Networks', emphasis: { support: 5, dataquality: 4, qa: 2, research: 1, data: 1, bi: 1, frontend: 1 } },
+      { id: 'cs222', code: 'CS 222', title: 'Advanced Programming', emphasis: { dataquality: 4, qa: 2, data: 2, support: 2, research: 1, bi: 1, frontend: 3 } },
+      { id: 'cs380', code: 'CS 380', title: 'Theory of Computation', emphasis: { research: 3, qa: 2, data: 1, dataquality: 1, support: 1, bi: 1, frontend: 1 } },
+      { id: 'cs445', code: 'CS 445', title: 'Human Computer Interaction', emphasis: { bi: 3, support: 2, qa: 2, data: 2, research: 1, dataquality: 1, frontend: 4 } },
+      { id: 'cs311', code: 'CS 311 / 312', title: 'Web and Mobile Development', emphasis: { support: 4, qa: 2, dataquality: 2, data: 1, research: 1, bi: 1, frontend: 5 } },
+      { id: 'cs121', code: 'CS 121', title: 'Object Oriented Programming', emphasis: { qa: 2, dataquality: 2, data: 1, support: 1, research: 1, bi: 1, frontend: 4 } },
+      { id: 'ct111', code: 'CT 111', title: 'PC Hardware/Software Support', emphasis: { support: 5, qa: 2, dataquality: 1, data: 1, research: 1, bi: 1, frontend: 1 } },
+      { id: 'ct210', code: 'CT 210', title: 'Data Networking 1', emphasis: { support: 5, qa: 2, dataquality: 1, data: 1, research: 1, bi: 1, frontend: 1 } },
+      { id: 'ct211', code: 'CT 211', title: 'Systems Infrastructure 1', emphasis: { support: 5, qa: 2, dataquality: 1, data: 1, research: 1, bi: 1, frontend: 1 } },
     ],
   },
   experience: [
@@ -93,7 +93,7 @@ export const cvData: CvData = {
         'Implemented Monte Carlo Tree Search to explore reward function configurations for a language model, logging every run with its settings so results can be reproduced.',
         'Contributed to a study on reported confidence in large language models that was accepted to IDEA 2026.',
       ],
-      emphasis: { research: 5, data: 5, bi: 5, dataquality: 5, qa: 5, support: 5 },
+      emphasis: { research: 5, data: 5, bi: 5, dataquality: 5, qa: 5, support: 5, frontend: 5 },
     },
     {
       id: 'ta',
@@ -109,7 +109,7 @@ export const cvData: CvData = {
         'Graded more than 200 assignments over three semesters and returned written feedback that tied each mark to the rubric.',
         'Built a Python progress tracking tool that turns assignment submissions into a live readiness dashboard for the teaching team.',
       ],
-      emphasis: { qa: 5, dataquality: 4, data: 2, support: 2, bi: 2, research: 1 },
+      emphasis: { qa: 5, dataquality: 4, data: 2, support: 2, bi: 2, research: 1, frontend: 3 },
     },
     {
       id: 'independent',
@@ -124,7 +124,7 @@ export const cvData: CvData = {
         'Modelled daily power consumption in Python for 36 data center sites across 8 African economies, pairing site load with local solar generation.',
         'Produced visual reports that mapped $2.85B in cumulative solar build cost across those economies, written for a policy audience.',
       ],
-      emphasis: { data: 5, bi: 5, research: 4, dataquality: 2, qa: 1, support: 1 },
+      emphasis: { data: 5, bi: 5, research: 4, dataquality: 2, qa: 1, support: 1, frontend: 2 },
     },
   ],
   projects: [
@@ -138,7 +138,7 @@ export const cvData: CvData = {
       outcome: 'Deployments are documented and gated by CI checks on every push.',
       surface: 'Data ingestion',
       url: TODO_URL,
-      emphasis: { data: 5, dataquality: 5, qa: 3, support: 2, bi: 3, research: 3 },
+      emphasis: { data: 5, dataquality: 5, qa: 3, support: 2, bi: 3, research: 3, frontend: 1 },
     },
     {
       id: 'piratelab',
@@ -150,7 +150,7 @@ export const cvData: CvData = {
       outcome: 'Routine health tests confirm that hosted services, workstations and backup targets still respond.',
       surface: 'System operations',
       url: TODO_URL,
-      emphasis: { dataquality: 2, support: 5, qa: 3, research: 1, data: 1, bi: 1 },
+      emphasis: { dataquality: 2, support: 5, qa: 3, research: 1, data: 1, bi: 1, frontend: 1 },
     },
     {
       id: 'solar',
@@ -174,7 +174,7 @@ export const cvData: CvData = {
       outcome: 'Progress readouts for 200+ students across CS 120, CS 121 and CS 224.',
       surface: 'Progress tracking',
       url: TODO_URL,
-      emphasis: { qa: 2, dataquality: 2, bi: 2, data: 3, research: 1, support: 1 },
+      emphasis: { qa: 2, dataquality: 2, bi: 2, data: 3, research: 1, support: 1, frontend: 1 },
     },
     {
       id: 'ethernet',
@@ -186,19 +186,19 @@ export const cvData: CvData = {
       outcome: 'Frames are parsed and forwarded by the switch logic from the topology the demo builds.',
       surface: 'Network switching',
       url: TODO_URL,
-      emphasis: { support: 4, qa: 2, research: 1, data: 1, dataquality: 1, bi: 1 },
+      emphasis: { support: 4, qa: 2, research: 1, data: 1, dataquality: 1, bi: 1, frontend: 1 },
     },
     {
       id: 'storefront',
       code: 'M06',
-      name: 'Client storefront and office dashboard',
+      name: 'Client Storefront and Office Dashboard',
       thesis:
         'A JavaScript storefront with an integrated payment API and a live office dashboard that reports performance beside it.',
       tech: ['JavaScript'],
       outcome: 'Orders taken through the payment API are reported back on the office dashboard.',
-      surface: 'Order reporting',
+      surface: 'Web commerce',
       url: TODO_URL,
-      emphasis: { support: 4, research: 1, data: 1, dataquality: 1, bi: 1, qa: 1 },
+      emphasis: { support: 4, research: 1, data: 1, dataquality: 1, bi: 1, qa: 1, frontend: 3 },
     },
     {
       id: 'audit',
@@ -222,20 +222,20 @@ export const cvData: CvData = {
       outcome: 'Duplicate removal runs on every import so the posting counts stay consistent between runs.',
       surface: 'Job posting tracking',
       url: TODO_URL,
-      emphasis: { research: 5, data: 4, dataquality: 4, qa: 2, bi: 2, support: 1 },
+      emphasis: { research: 5, data: 4, dataquality: 4, qa: 2, bi: 2, support: 1, frontend: 2 },
     },
     {
       id: 'vstop',
       code: 'M09',
-      name: 'VSTOP audit tool',
+      name: 'VSTOP RLA Tool',
       thesis:
         'A dashboard that records sample selection and audit progress for each contest in a risk limiting audit.',
       tech: ['JavaScript', 'Firebase'],
       outcome:
         'Contest, sample and progress sit side by side, and CI runs unit, coverage, emulator and end to end tests.',
-      surface: 'Audit sampling',
+      surface: 'Web accessibility',
       url: TODO_URL,
-      emphasis: { qa: 5, bi: 4, dataquality: 3, data: 2, support: 1, research: 1 },
+      emphasis: { qa: 5, bi: 4, dataquality: 3, data: 2, support: 1, research: 1, frontend: 4 },
     },
     {
       id: 'testpipeline',
@@ -261,6 +261,18 @@ export const cvData: CvData = {
       url: TODO_URL,
       emphasis: { research: 5, data: 2, dataquality: 2, qa: 1, support: 1, bi: 1 },
     },
+    {
+      id: 'impressedbyrenee',
+      code: 'M12',
+      name: 'Impressed by Renee',
+      thesis:
+        'A single page site and content management setup for an independent nail studio, so services, pricing and gallery photos change without touching code.',
+      tech: ['HTML', 'CSS', 'JavaScript', 'Decap CMS'],
+      outcome: 'Every content update publishes straight from the repository through GitHub Pages.',
+      surface: 'Content management',
+      url: TODO_URL,
+      emphasis: { frontend: 5 },
+    },
   ],
   publications: [
     {
@@ -277,8 +289,9 @@ export const cvData: CvData = {
   ],
   // Technical skills are per mode: each role lists only the rows and keywords that prove its own work.
   // Items are concrete keywords, tools and named techniques, never disciplines or catchphrases. The research
-  // rows are the five rows the research CV prints, word for word; the five one page resumes keep their own
-  // shorter rows in src/resume/resumeContent.ts.
+  // rows are the five rows the research CV prints, word for word, and the four frontend rows are the four rows
+  // the Red Elephant resume prints, word for word; the other six one page resumes keep their own shorter rows
+  // in src/resume/resumeContent.ts.
   skillsByRole: {
     research: [
       {
@@ -486,6 +499,63 @@ export const cvData: CvData = {
         id: 'languages',
         label: 'Programming languages',
         items: ['Python', 'Java', 'JavaScript', 'TypeScript', 'C', 'C++', 'SQL', 'Bash'],
+      },
+    ],
+    frontend: [
+      {
+        id: 'design',
+        label: 'Design and Prototyping',
+        items: [
+          'Figma',
+          'Adobe Photoshop',
+          'Adobe Illustrator',
+          'Canva',
+          'Wireframing',
+          'Responsive UI/UX Design',
+        ],
+      },
+      {
+        id: 'styling',
+        label: 'Frontend and Styling',
+        items: [
+          'HTML5',
+          'CSS3',
+          'JavaScript',
+          'jQuery',
+          'React',
+          'Tailwind CSS',
+          'Bootstrap',
+          'Sass',
+          'Responsive Grid Systems',
+          'Accessibility',
+        ],
+      },
+      {
+        id: 'cms',
+        label: 'PHP and CMS Stack',
+        items: [
+          'PHP',
+          'WordPress',
+          'WooCommerce',
+          'Decap CMS',
+          'MySQL',
+          'MariaDB',
+          'Composer',
+          'REST APIs',
+          'SEO Fundamentals',
+        ],
+      },
+      {
+        id: 'deployment',
+        label: 'Deployment and Collaboration',
+        items: [
+          'Git',
+          'GitHub Actions',
+          'CI/CD Deployment',
+          'GitHub Pages',
+          'Cloudflare',
+          'Pull Request Reviews',
+        ],
       },
     ],
   },

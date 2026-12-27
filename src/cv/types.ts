@@ -1,7 +1,7 @@
 // CV data model: plain TypeScript types shared by the content module, the role selector and the section views.
 // Emphasis is data, not code: each role scores records 0-5 and the selector sorts on those scores.
 
-export type RoleId = 'research' | 'data' | 'dataquality' | 'support' | 'bi' | 'qa';
+export type RoleId = 'research' | 'data' | 'dataquality' | 'support' | 'bi' | 'qa' | 'frontend';
 
 export type Emphasis = Partial<Record<RoleId, number>>;
 

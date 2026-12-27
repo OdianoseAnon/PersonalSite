@@ -13,10 +13,10 @@ import {
 import { COURSEWORK_LIMIT, EXPERIENCE_LEAD_ID, PROJECT_LIMIT, rankByRole, selectRoleContent } from '../modes/selectRoleContent';
 
 describe('roleModes registry', () => {
-  it('registers six distinct modes in the documented order', () => {
-    expect(ROLE_IDS).toHaveLength(6);
+  it('registers seven distinct modes in the documented order', () => {
+    expect(ROLE_IDS).toHaveLength(7);
     expect(roleModeList.map((mode) => mode.id)).toEqual(ROLE_IDS);
-    expect(new Set(roleModeList.map((mode) => mode.label)).size).toBe(6);
+    expect(new Set(roleModeList.map((mode) => mode.label)).size).toBe(7);
   });
 
   it('gives every mode a label, short label and one or two recruiter-grade sentences', () => {
@@ -88,6 +88,7 @@ describe('selectRoleContent', () => {
     expect(order('support')).toEqual(['piratelab', 'ethernet', 'storefront']);
     expect(order('bi')).toEqual(['solar', 'vstop', 'pipeline']);
     expect(order('qa')).toEqual(['vstop', 'testpipeline', 'pipeline']);
+    expect(order('frontend')).toEqual(['impressedbyrenee', 'vstop', 'storefront']);
   });
 
   it('gives every project a plain topic instead of an all caps deck code', () => {
@@ -97,6 +98,14 @@ describe('selectRoleContent', () => {
     }
     const research = selectRoleContent(cvData, 'research').projects.map((project) => project.name);
     expect(research).toEqual(['AppTracker.AI', 'PeaceBridge AI', 'Solar Cost Model']);
+    const frontend = selectRoleContent(cvData, 'frontend').projects.map((project) => project.name);
+    expect(frontend).toEqual([
+      'Impressed by Renee',
+      'VSTOP RLA Tool',
+      'Client Storefront and Office Dashboard',
+    ]);
+    const frontendTopics = selectRoleContent(cvData, 'frontend').projects.map((project) => project.surface);
+    expect(frontendTopics).toEqual(['Content management', 'Web accessibility', 'Web commerce']);
   });
 
   it('serves technical skills per role from skillsByRole instead of one shared matrix', () => {
@@ -146,6 +155,16 @@ describe('selectRoleContent', () => {
       'Software',
       'Programming languages',
     ]);
+    expect(labels('frontend')).toEqual([
+      'Design and Prototyping',
+      'Frontend and Styling',
+      'PHP and CMS Stack',
+      'Deployment and Collaboration',
+    ]);
+    expect(items('frontend')).toContain('Figma');
+    expect(items('frontend')).toContain('Responsive Grid Systems');
+    expect(items('frontend')).toContain('Decap CMS');
+    expect(items('frontend')).toContain('Pull Request Reviews');
     expect(items('support')).toContain('Active Directory Domain Services');
     expect(items('support')).toContain('IPv4 subnetting');
     expect(items('support')).not.toContain('Data engineering');
@@ -166,6 +185,14 @@ describe('selectRoleContent', () => {
     expect(lead('support')).toBe('cs322');
     expect(lead('bi')).toBe('cs421');
     expect(lead('qa')).toBe('cs322');
+    expect(lead('frontend')).toBe('cs311');
+  });
+
+  it('leads the frontend coursework with the web and interaction classes', () => {
+    const codes = selectRoleContent(cvData, 'frontend').coursework.map((course) => course.code);
+    expect(codes).toEqual(['CS 311 / 312', 'CS 495', 'CS 445', 'CS 121', 'CS 418', 'CS 322']);
+    const concentrations = selectRoleContent(cvData, 'frontend').concentrations.map((item) => item.label);
+    expect(concentrations[0]).toBe('Web and Mobile Application Development');
   });
 
   it('shows the CT systems and networking classes in the support coursework view only', () => {

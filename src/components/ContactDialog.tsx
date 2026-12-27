@@ -1,13 +1,13 @@
 // Contact drawer: native <dialog> opened from an icon only navbar trigger. One row per verified destination:
-// Outlook Web compose first with a mail app fallback, then the LinkedIn and GitHub profiles, then a copyable
-// LinkedIn note so a visitor can paste it into Connect or Message on the profile.
+// Outlook Web compose first with a mail app fallback, then the LinkedIn and GitHub profiles. The panel carries
+// no LinkedIn note, no copy button and no referee line, so every row is a real destination and nothing else.
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import type { ReactNode } from 'react';
 import { uiCopy } from '../copy/uiCopy';
 import { contactEmail, isPendingUrl, links } from '../cv/links';
-import { CloseIcon, ContactIcon, CopyIcon, GitHubIcon, LinkedInIcon } from './icons';
+import { CloseIcon, ContactIcon, GitHubIcon, LinkedInIcon } from './icons';
 
 interface ContactDialogProps {
   availability: string;
@@ -38,21 +38,6 @@ function Route({ label, href, icon, external }: { label: string; href: string; i
 
 export function ContactDialog({ availability, location }: ContactDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return undefined;
-    const timer = window.setTimeout(() => setCopied(false), 2400);
-    return () => window.clearTimeout(timer);
-  }, [copied]);
-
-  const copyNote = () => {
-    if (typeof navigator === 'undefined' || !navigator.clipboard) return;
-    navigator.clipboard
-      .writeText(uiCopy.contact.linkedinNote)
-      .then(() => setCopied(true))
-      .catch(() => setCopied(false));
-  };
 
   return (
     <>
@@ -123,18 +108,6 @@ export function ContactDialog({ availability, location }: ContactDialogProps) {
               />
             </li>
           </ul>
-          <div className="contact-note">
-            <p className="contact-note-text">{uiCopy.contact.linkedinNote}</p>
-            <button type="button" className="contact-copy" onClick={copyNote}>
-              <span className="contact-copy-icon" aria-hidden="true">
-                <CopyIcon />
-              </span>
-              <span aria-live="polite">
-                {copied ? uiCopy.contact.copyNoteDone : uiCopy.contact.copyNote}
-              </span>
-            </button>
-            <p className="contact-line contact-line-muted">{uiCopy.contact.linkedinNoteHint}</p>
-          </div>
         </div>
       </dialog>
     </>

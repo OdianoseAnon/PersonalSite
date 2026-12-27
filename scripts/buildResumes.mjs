@@ -1,5 +1,5 @@
 // Build script: writes one plain single column PDF resume per role mode into public/resume.
-// The research CV is allowed two pages; the other five roles must land on exactly one.
+// The research CV is allowed two pages; every other role, the frontend Red Elephant sheet included, lands on one.
 // Node strips the TypeScript types itself, and the resolve hook below lets the extensionless source imports load.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';

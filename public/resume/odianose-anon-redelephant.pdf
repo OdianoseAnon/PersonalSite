@@ -1,0 +1,111 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Title (Odianose J. Anon resume for Frontend Engineer and Web Developer) /Producer (PersonalSite buildResumes) >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 6414 >>
+stream
+0 g 0 G
+BT /F2 17 Tf 1 0 0 1 28.80 748.86 Tm (ODIANOSE J. ANON) Tj ET
+BT /F2 13 Tf 1 0 0 1 28.80 731.38 Tm (Frontend Engineer and Web Developer) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 714.43 Tm (Muncie, IN | \(765\) 559-6438 | Odianose.Anon@bsu.edu | odianoseanon.dev) Tj ET
+0.75 w 28.8 711.33 m 583.2 711.33 l S
+BT /F2 14.5 Tf 1 0 0 1 28.80 692.10 Tm (EDUCATION) Tj ET
+0.75 w 28.8 689.00 m 583.2 689.00 l S
+BT /F2 13 Tf 1 0 0 1 28.80 675.73 Tm (Ball State University, Muncie, Indiana) Tj ET
+BT /F1 12 Tf 1 0 0 1 462.46 675.73 Tm (Aug 2023 to May 2027) Tj ET
+BT /F2 12.5 Tf 1 0 0 1 28.80 661.11 Tm (B.S. Computer Science, minor in Computer and Information Technology) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 646.53 Tm (Concentration: Web and Mobile App Development. GPA 3.66 of 4.00.) Tj ET
+BT /F2 14.5 Tf 1 0 0 1 28.80 627.70 Tm (TECHNICAL SKILLS) Tj ET
+0.75 w 28.8 624.60 m 583.2 624.60 l S
+BT /F1 12 Tf 1 0 0 1 28.80 611.63 Tm (Design and Prototyping: Figma, Adobe Photoshop, Adobe Illustrator, Canva, Wireframing, Responsive) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 597.23 Tm (UI/UX Design) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 582.33 Tm (Frontend and Styling: HTML5, CSS3, JavaScript, jQuery, React, Tailwind CSS, Bootstrap, Sass,) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 567.93 Tm (Responsive Grid Systems, Accessibility) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 553.03 Tm (PHP and CMS Stack: PHP, WordPress, WooCommerce, Decap CMS, MySQL, MariaDB, Composer,) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 538.63 Tm (REST APIs, SEO Fundamentals) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 523.73 Tm (Deployment and Collaboration: Git, GitHub Actions, CI/CD Deployment, GitHub Pages, Cloudflare, Pull) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 509.33 Tm (Request Reviews) Tj ET
+BT /F2 14.5 Tf 1 0 0 1 28.80 490.50 Tm (EXPERIENCE) Tj ET
+0.75 w 28.8 487.40 m 583.2 487.40 l S
+BT /F2 13 Tf 1 0 0 1 28.80 474.13 Tm (Undergraduate Researcher, Cohen Research Lab) Tj ET
+BT /F1 12 Tf 1 0 0 1 477.13 474.13 Tm (Jan 2026 to present) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 460.43 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 460.43 Tm (Built and maintained the full stack frontend and backend for PeaceBridge AI, turning research) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 446.03 Tm (requirements into a responsive, user facing web application.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 431.63 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 431.63 Tm (Collaborated closely with a research colleague who focused on model optimization and inference) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 417.23 Tm (endpoints, coordinating API contracts and frontend handoffs so both halves integrated smoothly.) Tj ET
+BT /F2 13 Tf 1 0 0 1 28.80 402.53 Tm (Design Intern, Ofure Global International Services) Tj ET
+BT /F1 12 Tf 1 0 0 1 466.45 402.53 Tm (Apr 2023 to Aug 2023) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 388.83 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 388.83 Tm (Prototyped and wireframed client facing web layouts in Figma to establish clear navigation, visual) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 374.43 Tm (hierarchy, and mobile responsiveness before development.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 360.03 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 360.03 Tm (Partnered with senior developers to translate approved Figma mockups into reusable React frontend) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 345.63 Tm (components while matching brand guidelines.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 331.23 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 331.23 Tm (Participated in regular design reviews, incorporating stakeholder feedback quickly to keep client) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 316.83 Tm (deliverables on schedule.) Tj ET
+BT /F2 13 Tf 1 0 0 1 28.80 302.13 Tm (Teaching Assistant, Ball State University) Tj ET
+BT /F1 12 Tf 1 0 0 1 463.79 302.13 Tm (Sep 2024 to Dec 2025) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 288.43 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 288.43 Tm (Guided over 200 students through frontend interfaces, code reviews, and debugging sessions,) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 274.03 Tm (adapting explanations to different technical skill levels.) Tj ET
+BT /F2 14.5 Tf 1 0 0 1 28.80 255.70 Tm (PROJECTS) Tj ET
+0.75 w 28.8 252.60 m 583.2 252.60 l S
+BT /F2 13 Tf 1 0 0 1 28.80 239.33 Tm (Impressed by Renee \(Nail Studio Site and CMS\)) Tj ET
+BT /F1 12 Tf 1 0 0 1 437.15 239.33 Tm (GitHub Pages, Decap CMS) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 225.63 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 225.63 Tm (Built and deployed a responsive single page web application for an independent nail technician using) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 211.23 Tm (HTML, CSS, JavaScript, and Decap CMS so a non technical owner can update services, pricing, and) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 196.83 Tm (gallery photos without touching code.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 182.43 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 182.43 Tm (Implemented on page SEO fundamentals including semantic HTML headings, meta descriptions,) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 168.03 Tm (Open Graph tags, mobile first spacing, and optimized image loading for fast search visibility.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 153.63 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 153.63 Tm (Configured zero cost automated deployment through GitHub Pages so every content update) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 139.23 Tm (publishes directly from the repository with no manual server management.) Tj ET
+BT /F2 13 Tf 1 0 0 1 28.80 124.53 Tm (VSTOP Risk Limiting Audit Tool) Tj ET
+BT /F1 12 Tf 1 0 0 1 451.80 124.53 Tm (Indiana Election Audit UI) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 110.83 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 110.83 Tm (Designed and built an accessible, intuitive web interface enabling Indiana county election staff to) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 96.43 Tm (navigate audit steps, review contest progress, and submit records reliably.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 82.03 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 82.03 Tm (Maintained strict Git hygiene across a collaborative team, enforcing automated CI/CD checks and) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 67.63 Tm (deployment gates before accepting pull requests or merging changes into production.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 53.23 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 53.23 Tm (Coordinated directly with team members on UI edge cases and clear documentation so non technical) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 38.83 Tm (county operators could use the tool with minimal friction.) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000247 00000 n 
+0000000344 00000 n 
+0000000446 00000 n 
+0000000582 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 3 0 R >>
+startxref
+7048
+%%EOF

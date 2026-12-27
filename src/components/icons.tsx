@@ -100,15 +100,6 @@ export function ArrowUpRightIcon(props: IconProps) {
   );
 }
 
-export function CopyIcon(props: IconProps) {
-  return (
-    <Svg {...stroke} {...props}>
-      <rect x="9" y="9" width="11" height="11" rx="1.5" />
-      <path d="M15 6.5V5.5a1.5 1.5 0 0 0-1.5-1.5H5.5A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15h1" />
-    </Svg>
-  );
-}
-
 export function CloseIcon(props: IconProps) {
   return (
     <Svg {...stroke} {...props}>

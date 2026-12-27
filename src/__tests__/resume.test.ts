@@ -4,7 +4,9 @@
 // in bold caps, the role label, one public contact line and a 0.75 pt rule, carrying no postal address and no photo.
 // Every experience and project entry runs an entry title, a Tech line naming the stack and three bullets, only the
 // research CV is allowed a second page, only research carries the Publications band, and no bullet may be reused
-// across two roles.
+// across two roles. The frontend Red Elephant sheet is the one documented exception to the entry shape: it lists
+// its stack in the right aligned column on both projects, keeps no Relevant coursework line and no Leadership band,
+// and still holds to one page at the 12 pt floor.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -21,7 +23,7 @@ import {
   TYPE_SCALE,
 } from '../resume/pdfWriter';
 import { buildResumeDocument, plain, RESUME_CONTACT } from '../resume/resumeContent';
-import { resumePdfs } from '../resume/resumeFiles';
+import { resumePdfFor, resumePdfs } from '../resume/resumeFiles';
 
 const build = (role: string) => buildResumeDocument(role);
 const text = (role: string) => build(role).lines.map((entry) => entry.text).join('\n');
@@ -32,8 +34,9 @@ const allowedPages = (role: string): number => PAGE_ALLOWANCE[role] ?? 1;
 
 const DEFAULT_HEADINGS = ['Education', 'Experience', 'Projects', 'Technical skills', 'Leadership'];
 // research is the only role that carries the Research interests band under Education and the Publications band
-// above Projects, the two page CV where the paper list belongs. The five one page roles close their foot band
-// with a second project entry instead, so no other heading list leaves the default order.
+// above Projects, the two page CV where the paper list belongs. The six one page roles close their foot band
+// with a second project entry instead, so no other heading list leaves the default order. frontend answers with
+// the stack before the work history, so Technical skills sits second and its Projects band closes the sheet.
 const HEADINGS: Record<string, string[]> = {
   research: [
     'Education',
@@ -44,10 +47,12 @@ const HEADINGS: Record<string, string[]> = {
     'Technical skills',
     'Leadership',
   ],
+  frontend: ['Education', 'Technical skills', 'Experience', 'Projects'],
 };
 
 // Three bullets under every work and project entry, plus the two Leadership lines. research carries four
-// projects instead of two, so it runs six entries and twenty bullets.
+// projects instead of two, so it runs six entries and twenty bullets. The Red Elephant sheet runs three dated
+// experience entries and two projects inside the one page budget, so twelve bullets reach the page.
 const BULLET_COUNTS: Record<string, number> = {
   research: 20,
   data: 14,
@@ -55,9 +60,13 @@ const BULLET_COUNTS: Record<string, number> = {
   support: 14,
   bi: 14,
   qa: 14,
+  frontend: 12,
 };
 
-const WORK_ENTRY_COUNTS: Record<string, number> = { research: 6 };
+const WORK_ENTRY_COUNTS: Record<string, number> = { research: 6, frontend: 5 };
+
+// The Red Elephant sheet carries its stack in the right aligned column of both project titles and no Tech line.
+const RED_ELEPHANT_ENTRY_BULLETS = [2, 3, 1, 3, 3];
 
 const METRICS: Record<string, string[]> = {
   research: [
@@ -74,10 +83,20 @@ const METRICS: Record<string, string[]> = {
   support: ['200+ students', '14 code support runbook', 'HTTPS host allowlisting', 'Tier 1 and Tier 2', 'JOptionPane'],
   bi: ['200+ students', '36 sites and eight regional markets', 'KPI definitions', 'Client Storefront and Office Dashboard'],
   qa: ['214 dataset ingestion updates', 'S1 through S4', 'F Droid', 'M4A and WAV', 'Vitest'],
+  frontend: [
+    '200 students',
+    'Design Intern, Ofure Global International Services',
+    'Impressed by Renee',
+    'Decap CMS',
+    'GitHub Pages',
+    'VSTOP Risk Limiting Audit Tool',
+    'Indiana county election staff',
+  ],
 };
 
 // One entry title per line of this map carries a right aligned date: Education and the two experience entries.
 // The project entries carry their stack on the Tech line under the title instead, so no project title is paired.
+// The Red Elephant sheet pairs its education title, its three experience titles and both project titles.
 const PAIRED_ENTRIES: Record<string, number> = {
   research: 3,
   data: 3,
@@ -85,6 +104,7 @@ const PAIRED_ENTRIES: Record<string, number> = {
   support: 3,
   bi: 3,
   qa: 3,
+  frontend: 6,
 };
 
 interface PlacedText {
@@ -133,7 +153,11 @@ describe('resume documents', () => {
   it('maps every role to one PDF path under the resume directory', () => {
     expect(Object.keys(resumePdfs).sort()).toEqual([...ROLE_IDS].sort());
     for (const role of ROLE_IDS) {
-      expect(resumePdfs[role]).toBe(`/resume/odianose-anon-${role}.pdf`);
+      // The frontend sheet publishes as odianose-anon-redelephant.pdf; every other stem is the role id.
+      const expected =
+        role === 'frontend' ? '/resume/odianose-anon-redelephant.pdf' : `/resume/odianose-anon-${role}.pdf`;
+      expect(resumePdfs[role], role).toBe(expected);
+      expect(resumePdfFor(role), role).toBe(expected);
     }
   });
 
@@ -234,9 +258,15 @@ describe('resume documents', () => {
       expect(joined, role).not.toMatch(/Honours/i);
       expect(joined, role).not.toMatch(/Dean's List/i);
       expect(education[0], role).toMatch(/^Concentrations?: /);
-      expect(education[education.length - 1], role).toMatch(/^Relevant coursework: /);
       expect(joined.indexOf('Concentration'), role).toBeLessThan(joined.indexOf('GPA 3.66'));
-      expect(joined.indexOf('GPA 3.66'), role).toBeLessThan(joined.indexOf('Relevant coursework'));
+      if (role === 'frontend') {
+        // The Red Elephant sheet spends its single page on three dated experience entries and four full skills
+        // rows, so it stops the education block at the concentration and GPA line.
+        expect(education, role).toHaveLength(1);
+      } else {
+        expect(education[education.length - 1], role).toMatch(/^Relevant coursework: /);
+        expect(joined.indexOf('GPA 3.66'), role).toBeLessThan(joined.indexOf('Relevant coursework'));
+      }
     }
   });
 
@@ -262,11 +292,11 @@ describe('resume documents', () => {
   });
 
   it('runs a Tech line and three bullets under every work and project entry', () => {
-    for (const role of ROLE_IDS) {
+    for (const role of ROLE_IDS.filter((id) => id !== 'frontend')) {
       const lines = build(role).lines;
       // Education is the first entry title. The two experience entries and the projects follow it, and each one
       // names its stack on a Tech line under the title before the three bullets that describe the work.
-      // The five one page roles carry two projects; the research CV carries four.
+      // The six one page roles carry two projects; the research CV carries four.
       const workEntries = lines.filter((entry) => entry.kind === 'entry').slice(1);
       expect(workEntries, role).toHaveLength(WORK_ENTRY_COUNTS[role] ?? 4);
       for (const workEntry of workEntries) {
@@ -282,6 +312,33 @@ describe('resume documents', () => {
         expect(described, `${role}: ${workEntry.text}`).toHaveLength(3);
       }
     }
+  });
+
+  it('replaces the Tech line on the Red Elephant sheet with a right aligned stack and no fourth experience band', () => {
+    const lines = build('frontend').lines;
+    const workEntries = lines.filter((entry) => entry.kind === 'entry').slice(1);
+    expect(workEntries).toHaveLength(WORK_ENTRY_COUNTS.frontend);
+    expect(workEntries.map((entry) => entry.text)).toEqual([
+      'Undergraduate Researcher, Cohen Research Lab',
+      'Design Intern, Ofure Global International Services',
+      'Teaching Assistant, Ball State University',
+      'Impressed by Renee (Nail Studio Site and CMS)',
+      'VSTOP Risk Limiting Audit Tool',
+    ]);
+    // Both project titles carry their stack in the right aligned column, so the bullet opens straight under the title.
+    expect(workEntries.slice(3).map((entry) => entry.right)).toEqual([
+      'GitHub Pages, Decap CMS',
+      'Indiana Election Audit UI',
+    ]);
+    workEntries.forEach((workEntry, position) => {
+      const index = lines.indexOf(workEntry);
+      expect(lines[index + 1].kind, workEntry.text).toBe('bullet');
+      const described: string[] = [];
+      for (let cursor = index + 1; lines[cursor]?.kind === 'bullet'; cursor += 1) {
+        described.push(lines[cursor].text);
+      }
+      expect(described, workEntry.text).toHaveLength(RED_ELEPHANT_ENTRY_BULLETS[position]);
+    });
   });
 
   it('does not reuse a bullet across two roles', () => {
@@ -511,6 +568,59 @@ describe('resume PDFs', () => {
       expect(written, `${resumePdfs[role]} is stale, run npm run resumes`).toBe(
         buildResumePdf(build(role)),
       );
+    }
+  });
+});
+
+describe('Red Elephant frontend resume', () => {
+  const doc = build('frontend');
+  const pdf = buildResumePdf(doc);
+  const parsed = parsePdf(pdf);
+  const source = text('frontend');
+
+  it('ships as odianose-anon-redelephant.pdf and opens with the frontend title', () => {
+    expect(resumePdfs.frontend).toBe('/resume/odianose-anon-redelephant.pdf');
+    expect(resumePdfFor('frontend')).toBe('/resume/odianose-anon-redelephant.pdf');
+    expect(doc.lines[1]).toEqual({ kind: 'role', text: 'Frontend Engineer and Web Developer' });
+    expect(doc.title).toBe('Odianose J. Anon resume for Frontend Engineer and Web Developer');
+  });
+
+  it('holds to exactly one page at the 12 pt floor inside the 0.4 inch margins', () => {
+    expect(parsed.pages).toBe(1);
+    expect((pdf.match(/\/Type \/Page\b/g) ?? []).length).toBe(1);
+    const fit = resumeFit(doc);
+    expect(fit).toMatchObject({ bodySize: 12, leading: 1.2, pages: 1 });
+    expect(fit.availableHeight).toBeCloseTo(PAGE_HEIGHT - PAGE_MARGIN * 2, 5);
+    expect(fit.usedHeight).toBeLessThanOrEqual(fit.availableHeight);
+    expect(parsed.texts.filter((item) => item.size < 12)).toEqual([]);
+    for (const item of parsed.texts) {
+      expect(item.x, item.text).toBeGreaterThanOrEqual(PAGE_MARGIN - 0.01);
+      expect(item.y, item.text).toBeGreaterThanOrEqual(PAGE_MARGIN);
+      expect(item.y, item.text).toBeLessThanOrEqual(PAGE_HEIGHT - PAGE_MARGIN);
+      const right = item.x + measure(item.text, item.size, item.bold);
+      expect(right, item.text).toBeLessThanOrEqual(PAGE_WIDTH - PAGE_MARGIN + 0.05);
+    }
+  });
+
+  it('runs the stack band second and closes on Projects with twelve hanging bullets', () => {
+    const headings = doc.lines.filter((entry) => entry.kind === 'heading').map((entry) => entry.text);
+    expect(headings).toEqual(['Education', 'Technical skills', 'Experience', 'Projects']);
+    expect(parsed.rules).toBe(headings.length + 1);
+    expect(parsed.texts.filter((item) => item.text === '\u2022')).toHaveLength(BULLET_COUNTS.frontend);
+    expect(doc.lines.filter((entry) => entry.kind === 'bullet')).toHaveLength(BULLET_COUNTS.frontend);
+  });
+
+  it('prints the four skills rows and no Leadership band', () => {
+    expect(source).not.toContain('Leadership');
+    expect(source).not.toContain('Vice President, Computer Science Collective');
+    expect(source).not.toContain('Relevant coursework');
+    for (const row of [
+      'Design and Prototyping: Figma, Adobe Photoshop, Adobe Illustrator, Canva, Wireframing, Responsive UI/UX Design',
+      'Frontend and Styling: HTML5, CSS3, JavaScript, jQuery, React, Tailwind CSS, Bootstrap, Sass, Responsive Grid Systems, Accessibility',
+      'PHP and CMS Stack: PHP, WordPress, WooCommerce, Decap CMS, MySQL, MariaDB, Composer, REST APIs, SEO Fundamentals',
+      'Deployment and Collaboration: Git, GitHub Actions, CI/CD Deployment, GitHub Pages, Cloudflare, Pull Request Reviews',
+    ]) {
+      expect(source).toContain(row);
     }
   });
 });

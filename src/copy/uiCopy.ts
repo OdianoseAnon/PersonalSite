@@ -41,15 +41,12 @@ export const uiCopy = {
     title: 'Contact',
     closeLabel: 'Close contact details',
     closeTooltip: 'Close',
-    mutedLine: (location: string) => `Based in ${location}. Referee contacts are shared on request.`,
+    /** Location line only: no referee note, no LinkedIn note prompt and no copy button in the panel. */
+    mutedLine: (location: string) => `Based in ${location}.`,
     outlookRoute: 'Open in Outlook Web',
     mailtoRoute: 'Open in your mail app',
     linkedinRoute: 'Open LinkedIn profile',
     githubRoute: 'GitHub repositories',
-    linkedinNote: 'Potential recruiter, get in touch',
-    copyNote: 'Copy LinkedIn note',
-    copyNoteDone: 'Note copied',
-    linkedinNoteHint: 'Copy the note, then paste it into Connect or Message on the profile.',
     stateOpen: 'open',
   },
   deck: {

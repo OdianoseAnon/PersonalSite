@@ -9,8 +9,9 @@
 // 2026-12-26, so the selections follow that copy rather than the ranking the web page uses. research is the
 // only role that carries the Publications band, a Research interests line and four projects, the two extra
 // ones added on 2026-12-26 so page two fills evenly. The research Technical skills rows mirror
-// cvData.skillsByRole.research word for word, while the five one page roles keep the shorter rows approved
-// on 2026-12-26. The page budget lives in pdfWriter.
+// cvData.skillsByRole.research word for word and the frontend rows mirror cvData.skillsByRole.frontend word for
+// word, while the six other one page roles keep the shorter rows approved on 2026-12-26. The page budget lives
+// in pdfWriter.
 
 import { cvData } from '../cv/cvData';
 import type { RoleId } from '../cv/types';
@@ -455,6 +456,73 @@ const ROLE_LINES: Record<RoleId, ResumeLine[]> = {
     heading('Leadership'),
     bullet('Vice President, Computer Science Collective, 2025 to 2026'),
     bullet('Member, Cybersecurity Club, 2026'),
+  ],
+  // The Red Elephant resume is the one table that answers with the stack before the work history: Education,
+  // Technical skills, Experience, Projects. It carries no Relevant coursework line and no Leadership band, its two
+  // project titles hold their stack in the right aligned column in place of a Tech line, and its four Technical
+  // skills rows are the four rows of cvData.skillsByRole.frontend word for word. It is the only resume with the
+  // design internship at Ofure Global International Services, and it publishes as odianose-anon-redelephant.pdf.
+  frontend: [
+    heading('Education'),
+    entry('Ball State University, Muncie, Indiana', 'Aug 2023 to May 2027'),
+    sub('B.S. Computer Science, minor in Computer and Information Technology'),
+    body('Concentration: Web and Mobile App Development. GPA 3.66 of 4.00.'),
+    heading('Technical skills'),
+    body(
+      'Design and Prototyping: Figma, Adobe Photoshop, Adobe Illustrator, Canva, Wireframing, Responsive UI/UX Design',
+    ),
+    body(
+      'Frontend and Styling: HTML5, CSS3, JavaScript, jQuery, React, Tailwind CSS, Bootstrap, Sass, Responsive Grid Systems, Accessibility',
+    ),
+    body(
+      'PHP and CMS Stack: PHP, WordPress, WooCommerce, Decap CMS, MySQL, MariaDB, Composer, REST APIs, SEO Fundamentals',
+    ),
+    body(
+      'Deployment and Collaboration: Git, GitHub Actions, CI/CD Deployment, GitHub Pages, Cloudflare, Pull Request Reviews',
+    ),
+    heading('Experience'),
+    entry('Undergraduate Researcher, Cohen Research Lab', 'Jan 2026 to present'),
+    bullet(
+      'Built and maintained the full stack frontend and backend for PeaceBridge AI, turning research requirements into a responsive, user facing web application.',
+    ),
+    bullet(
+      'Collaborated closely with a research colleague who focused on model optimization and inference endpoints, coordinating API contracts and frontend handoffs so both halves integrated smoothly.',
+    ),
+    entry('Design Intern, Ofure Global International Services', 'Apr 2023 to Aug 2023'),
+    bullet(
+      'Prototyped and wireframed client facing web layouts in Figma to establish clear navigation, visual hierarchy, and mobile responsiveness before development.',
+    ),
+    bullet(
+      'Partnered with senior developers to translate approved Figma mockups into reusable React frontend components while matching brand guidelines.',
+    ),
+    bullet(
+      'Participated in regular design reviews, incorporating stakeholder feedback quickly to keep client deliverables on schedule.',
+    ),
+    entry('Teaching Assistant, Ball State University', 'Sep 2024 to Dec 2025'),
+    bullet(
+      'Guided over 200 students through frontend interfaces, code reviews, and debugging sessions, adapting explanations to different technical skill levels.',
+    ),
+    heading('Projects'),
+    entry('Impressed by Renee (Nail Studio Site and CMS)', 'GitHub Pages, Decap CMS'),
+    bullet(
+      'Built and deployed a responsive single page web application for an independent nail technician using HTML, CSS, JavaScript, and Decap CMS so a non technical owner can update services, pricing, and gallery photos without touching code.',
+    ),
+    bullet(
+      'Implemented on page SEO fundamentals including semantic HTML headings, meta descriptions, Open Graph tags, mobile first spacing, and optimized image loading for fast search visibility.',
+    ),
+    bullet(
+      'Configured zero cost automated deployment through GitHub Pages so every content update publishes directly from the repository with no manual server management.',
+    ),
+    entry('VSTOP Risk Limiting Audit Tool', 'Indiana Election Audit UI'),
+    bullet(
+      'Designed and built an accessible, intuitive web interface enabling Indiana county election staff to navigate audit steps, review contest progress, and submit records reliably.',
+    ),
+    bullet(
+      'Maintained strict Git hygiene across a collaborative team, enforcing automated CI/CD checks and deployment gates before accepting pull requests or merging changes into production.',
+    ),
+    bullet(
+      'Coordinated directly with team members on UI edge cases and clear documentation so non technical county operators could use the tool with minimal friction.',
+    ),
   ],
 };
 

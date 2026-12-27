@@ -54,7 +54,7 @@ export const TYPE_SCALE = {
   body: FIT_TIERS[0].body,
 } as const;
 
-/** Page allowance: the research and predoc CV may run to two pages, the other five roles hold to one page. */
+/** Page allowance: the research and predoc CV may run to two pages, every other role holds to one page. */
 const PAGE_ALLOWANCE: Partial<Record<RoleId, number>> = { research: 2 };
 
 const pagesAllowed = (role: RoleId): number => PAGE_ALLOWANCE[role] ?? 1;

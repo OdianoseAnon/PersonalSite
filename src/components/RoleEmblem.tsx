@@ -86,6 +86,18 @@ const ART: Record<RoleId, ReactNode> = {
       <path d="M74 102l19 19 33-41" className="art-detail" />
     </>
   ),
+  // Frontend: a browser window holding one responsive layout, a header bar over two cards and a full width band.
+  frontend: (
+    <>
+      <rect x="26" y="44" width="148" height="112" rx="4" />
+      <line x1="26" y1="66" x2="174" y2="66" />
+      <circle cx="40" cy="55" r="4" className="art-solid" />
+      <line x1="54" y1="55" x2="126" y2="55" className="art-detail" strokeDasharray="5 7" />
+      <rect x="42" y="80" width="52" height="26" />
+      <rect x="106" y="80" width="52" height="26" className="art-detail" />
+      <rect x="42" y="118" width="116" height="24" className="art-detail" />
+    </>
+  ),
 };
 
 /** Small inline glyph for the position switcher trigger and its menu options. */

@@ -1,4 +1,4 @@
-// Guardrail tests for the design tokens: twelve palettes, identical token names, AA contrast, distinct accent hues.
+// Guardrail tests for the design tokens: fourteen palettes, identical token names, AA contrast, distinct accents.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 const tokensCss = readFileSync(join(process.cwd(), 'src', 'styles', 'tokens.css'), 'utf8');
 const cvCss = readFileSync(join(process.cwd(), 'src', 'styles', 'cv.css'), 'utf8');
 
-const ROLES = ['research', 'data', 'dataquality', 'support', 'bi', 'qa'];
+const ROLES = ['research', 'data', 'dataquality', 'support', 'bi', 'qa', 'frontend'];
 const THEMES = ['light', 'dark'] as const;
 
 type Palette = Record<string, string>;
@@ -71,7 +71,7 @@ function huesByTheme(theme: (typeof THEMES)[number]): Record<string, number> {
 }
 
 describe('tokens.css palettes', () => {
-  it('declares exactly twelve role/theme palettes', () => {
+  it('declares exactly fourteen role/theme palettes', () => {
     const expected = ROLES.flatMap((role) => THEMES.map((theme) => `${role}/${theme}`)).sort();
     expect(paletteKeys.sort()).toEqual(expected);
   });

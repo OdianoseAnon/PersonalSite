@@ -1,4 +1,4 @@
-/* Design tokens: role-agnostic foundations plus twelve sharpened role palettes (six roles x light/dark).
+/* Design tokens: role-agnostic foundations plus fourteen sharpened role palettes (seven roles x light/dark).
    Every palette declares the same eleven names, so layout and type never branch on role — only colour swaps. */
 
 :root {
@@ -50,6 +50,11 @@ html[data-role='qa'][data-theme='light'] {
   --border: #D6D4CF; --accent: #C2181D; --accent-2: #4F7A0A; --on-accent: #FFFFFF;
   --accent-soft: #F8DAD5; --focus-ring: #C2181D;
 }
+html[data-role='frontend'][data-theme='light'] {
+  --surface: #F6F2F6; --surface-2: #EDE6EE; --on-surface: #1C111C; --on-surface-muted: #55404F;
+  --border: #DFD0DC; --accent: #A3168A; --accent-2: #0E7A6E; --on-accent: #FFFFFF;
+  --accent-soft: #F5D8EC; --focus-ring: #A3168A;
+}
 
 /* --- Role palettes: dark --------------------------------------------------- */
 
@@ -82,6 +87,11 @@ html[data-role='qa'][data-theme='dark'] {
   --surface: #0D0D0D; --surface-2: #171716; --on-surface: #EFEDE8; --on-surface-muted: #A3A09A;
   --border: #292826; --accent: #FF5446; --accent-2: #C9F24E; --on-accent: #160707;
   --accent-soft: #33140F; --focus-ring: #FF5446;
+}
+html[data-role='frontend'][data-theme='dark'] {
+  --surface: #120B11; --surface-2: #1C121B; --on-surface: #F2E9F1; --on-surface-muted: #B69CAC;
+  --border: #332230; --accent: #F58BD8; --accent-2: #7BE0C8; --on-accent: #230A1E;
+  --accent-soft: #3A1634; --focus-ring: #F58BD8;
 }
 
 /* --- Reduced motion: no transitions, no animations, no smooth scrolling ----- */

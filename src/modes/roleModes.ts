@@ -1,10 +1,10 @@
-// Role mode registry: the six entry level positions as data, covering label, short label, summary sentences and the
-// About Me paragraph. Single source of truth for what a mode is called and what it says; nothing here lays
+// Role mode registry: the seven entry level positions as data, covering label, short label, summary sentences and
+// the About Me paragraph. Single source of truth for what a mode is called and what it says; nothing here lays
 // anything out.
 
 import type { RoleId } from '../cv/types';
 
-export const ROLE_IDS: RoleId[] = ['research', 'data', 'dataquality', 'support', 'bi', 'qa'];
+export const ROLE_IDS: RoleId[] = ['research', 'data', 'dataquality', 'support', 'bi', 'qa', 'frontend'];
 export const DEFAULT_ROLE: RoleId = 'research';
 
 export interface RoleMode {
@@ -100,6 +100,19 @@ export const roleModes: Record<RoleId, RoleMode> = {
     eyebrow: 'Quality Engineering',
     roleFit:
       'I am a Computer Science undergraduate at Ball State University graduating in May 2027, focused on catching regressions, validating edge cases, and keeping release gates reliable before code ships. My experience spans pytest and JUnit suites, CI build checks, offline resilient state testing, and structured manual regression scripts with clear severity triage. I document exact reproduction steps and collaborate closely with developers so defects are isolated quickly and fixed cleanly.',
+  },
+  frontend: {
+    id: 'frontend',
+    label: 'Frontend Engineer and Web Developer',
+    shortLabel: 'Frontend',
+    descriptor: 'interfaces · accessibility · builds',
+    summary: [
+      'Client facing web applications succeed when interfaces stay accessible, responsive, and maintainable across devices.',
+      'We translate wireframes and design systems into reusable frontend components, connect clean API contracts and content workflows, and ship automated builds that teams can update reliably.',
+    ],
+    eyebrow: 'Frontend & Design',
+    roleFit:
+      'I am a Computer Science undergraduate at Ball State University graduating in May 2027, with frontend engineering, UI prototyping, and design intern experience spanning Ofure Global International Services and the Cohen Research Lab. I build responsive web interfaces in React, TypeScript, HTML, CSS, and JavaScript, pairing Figma wireframing and accessibility checks with clean Git and CI/CD deployment workflows. I focus on turning design mockups into fast, user friendly applications that non technical stakeholders can navigate and maintain with confidence.',
   },
 };
 
