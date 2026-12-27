@@ -1125,7 +1125,7 @@ html[data-role='frontend'][data-theme='light'] .emblem::after {
   text-decoration: none;
   overflow: hidden;
   transition: transform var(--dur-slow) var(--ease-rise), border-color var(--dur-fast) ease,
-    background-color var(--dur-fast) ease, box-shadow var(--dur-slow) var(--ease-rise);
+    background-color var(--dur-fast) ease;
 }
 
 .mission::before,
@@ -1158,7 +1158,6 @@ a.mission:focus-visible {
   transform: translateY(-6px) rotateX(2.2deg) rotateY(-1.4deg);
   border-color: var(--accent);
   background: var(--surface-2);
-  box-shadow: 0 28px 42px -30px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 a.mission:hover::before,
