@@ -1,0 +1,10 @@
+# Generated assets are stored byte for byte. Without this the machine wide core.autocrlf setting
+# rewrites the PDF streams and the byte offsets in their cross reference tables stop matching.
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary

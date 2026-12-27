@@ -1,0 +1,102 @@
+/* Design tokens: role-agnostic foundations plus twelve sharpened role palettes (six roles x light/dark).
+   Every palette declares the same eleven names, so layout and type never branch on role — only colour swaps. */
+
+:root {
+  /* Motion and footprint: identical in every role and theme. */
+  --dur-fast: 160ms;
+  --dur-slow: 420ms;
+  --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ctrl: 44px;
+  --ctrl-gap: 8px;
+  --ring: 2px;
+  --grid-pitch: 72px;
+  --topbar-h: 60px;
+
+  /* Fallback palette (research / dark) for anything rendered before data-role lands. */
+  --surface: #0B1114; --surface-2: #121B1F; --on-surface: #EAF0EE; --on-surface-muted: #9CAAA8;
+  --border: #1E2C31; --accent: #3FD8E8; --accent-2: #FFC24A; --on-accent: #04161A;
+  --accent-soft: #0E2B31; --focus-ring: #3FD8E8;
+}
+
+/* --- Role palettes: light -------------------------------------------------- */
+
+html[data-role='research'][data-theme='light'] {
+  --surface: #F5F3EC; --surface-2: #EDEAE0; --on-surface: #1A1F1E; --on-surface-muted: #4C5450;
+  --border: #D8D3C4; --accent: #00606B; --accent-2: #9A6A1A; --on-accent: #FFFFFF;
+  --accent-soft: #D6EAEC; --focus-ring: #00606B;
+}
+html[data-role='data'][data-theme='light'] {
+  --surface: #F4F6F8; --surface-2: #E9EDF1; --on-surface: #111820; --on-surface-muted: #49535F;
+  --border: #D3DAE2; --accent: #1038F0; --accent-2: #4F7A00; --on-accent: #FFFFFF;
+  --accent-soft: #DCE4FF; --focus-ring: #1038F0;
+}
+html[data-role='dataquality'][data-theme='light'] {
+  --surface: #F1F1EF; --surface-2: #E6E6E2; --on-surface: #17191A; --on-surface-muted: #4E5357;
+  --border: #D0D1CD; --accent: #9A5200; --accent-2: #0A7A94; --on-accent: #FFFFFF;
+  --accent-soft: #F5E0C8; --focus-ring: #9A5200;
+}
+html[data-role='support'][data-theme='light'] {
+  --surface: #F1F4FB; --surface-2: #E6EBF7; --on-surface: #0E1730; --on-surface-muted: #44506B;
+  --border: #CED7EC; --accent: #4A2BE8; --accent-2: #0F6E8C; --on-accent: #FFFFFF;
+  --accent-soft: #E2DEFF; --focus-ring: #4A2BE8;
+}
+html[data-role='bi'][data-theme='light'] {
+  --surface: #F7F3EC; --surface-2: #EFE7DA; --on-surface: #2A1D14; --on-surface-muted: #5C4A3C;
+  --border: #E0D3C0; --accent: #056B34; --accent-2: #8A6400; --on-accent: #FFFFFF;
+  --accent-soft: #D9EBDF; --focus-ring: #056B34;
+}
+html[data-role='qa'][data-theme='light'] {
+  --surface: #F5F4F1; --surface-2: #EAE8E4; --on-surface: #121212; --on-surface-muted: #4F4E4A;
+  --border: #D6D4CF; --accent: #C2181D; --accent-2: #4F7A0A; --on-accent: #FFFFFF;
+  --accent-soft: #F8DAD5; --focus-ring: #C2181D;
+}
+
+/* --- Role palettes: dark --------------------------------------------------- */
+
+html[data-role='research'][data-theme='dark'] {
+  --surface: #0B1114; --surface-2: #121B1F; --on-surface: #EAF0EE; --on-surface-muted: #9CAAA8;
+  --border: #1E2C31; --accent: #3FD8E8; --accent-2: #FFC24A; --on-accent: #04161A;
+  --accent-soft: #0E2B31; --focus-ring: #3FD8E8;
+}
+html[data-role='data'][data-theme='dark'] {
+  --surface: #0D1218; --surface-2: #151C26; --on-surface: #E9EEF5; --on-surface-muted: #96A3B5;
+  --border: #263241; --accent: #7C9BFF; --accent-2: #C6F24E; --on-accent: #060D1A;
+  --accent-soft: #17233D; --focus-ring: #7C9BFF;
+}
+html[data-role='dataquality'][data-theme='dark'] {
+  --surface: #0E1012; --surface-2: #181B1F; --on-surface: #E8EAEC; --on-surface-muted: #9BA3AA;
+  --border: #282D33; --accent: #FFB020; --accent-2: #4FD8F0; --on-accent: #1A1206;
+  --accent-soft: #33260D; --focus-ring: #FFB020;
+}
+html[data-role='support'][data-theme='dark'] {
+  --surface: #070C1C; --surface-2: #101731; --on-surface: #E8EDFA; --on-surface-muted: #96A4C6;
+  --border: #1F2C4D; --accent: #B39BFF; --accent-2: #5FE3D8; --on-accent: #070C1C;
+  --accent-soft: #1A1F4A; --focus-ring: #B39BFF;
+}
+html[data-role='bi'][data-theme='dark'] {
+  --surface: #17100B; --surface-2: #241811; --on-surface: #F2E9DC; --on-surface-muted: #BCAA97;
+  --border: #38291F; --accent: #3ADF8C; --accent-2: #F0C24E; --on-accent: #06140C;
+  --accent-soft: #16321F; --focus-ring: #3ADF8C;
+}
+html[data-role='qa'][data-theme='dark'] {
+  --surface: #0D0D0D; --surface-2: #171716; --on-surface: #EFEDE8; --on-surface-muted: #A3A09A;
+  --border: #292826; --accent: #FF5446; --accent-2: #C9F24E; --on-accent: #160707;
+  --accent-soft: #33140F; --focus-ring: #FF5446;
+}
+
+/* --- Reduced motion: no transitions, no animations, no smooth scrolling ----- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,4 +1,4 @@
-/* Global base styles shared by every route; semantic theme tokens arrive in Sprint 4. */
+/* Global base styles and resets shared by every route; design tokens live in src/styles/tokens.css. */
 :root {
   color-scheme: light dark;
 }
@@ -18,10 +18,12 @@ body {
 body {
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
-main {
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 2rem 1.25rem;
+img,
+svg {
+  display: block;
+  max-width: 100%;
 }

@@ -1,0 +1,109 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Title (Odianose J. Anon resume for Business Intelligence) /Producer (PersonalSite buildResumes) >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 5507 >>
+stream
+0 g 0 G
+BT /F2 17 Tf 1 0 0 1 28.80 748.86 Tm (ODIANOSE J. ANON) Tj ET
+BT /F2 13 Tf 1 0 0 1 28.80 731.38 Tm (Business Intelligence) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 714.43 Tm (Muncie, IN | \(765\) 559-6438 | Odianose.Anon@bsu.edu | odianoseanon.dev) Tj ET
+0.75 w 28.8 711.33 m 583.2 711.33 l S
+BT /F2 14.5 Tf 1 0 0 1 28.80 692.10 Tm (EDUCATION) Tj ET
+0.75 w 28.8 689.00 m 583.2 689.00 l S
+BT /F2 13 Tf 1 0 0 1 28.80 675.73 Tm (Ball State University, Muncie, Indiana) Tj ET
+BT /F1 12 Tf 1 0 0 1 462.46 675.73 Tm (Aug 2023 to May 2027) Tj ET
+BT /F2 12.5 Tf 1 0 0 1 28.80 661.11 Tm (B.S. Computer Science, minor in Computer and Information Technology) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 646.53 Tm (Concentration: Data Analytics and Machine Learning. GPA 3.66 of 4.00.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 631.63 Tm (Relevant coursework: CS 421 Data Analytics, CS 499 Independent Study, CS 418 Database Design,) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 617.23 Tm (CS 445 Human Computer Interaction.) Tj ET
+BT /F2 14.5 Tf 1 0 0 1 28.80 598.40 Tm (EXPERIENCE) Tj ET
+0.75 w 28.8 595.30 m 583.2 595.30 l S
+BT /F2 13 Tf 1 0 0 1 28.80 582.03 Tm (Undergraduate Researcher, Cohen Research Lab) Tj ET
+BT /F1 12 Tf 1 0 0 1 477.13 582.03 Tm (Jan 2026 to present) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 568.33 Tm (Tech: SQL, PostgreSQL, Python, Pandas, Git) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 553.43 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 553.43 Tm (Maintained curated analytical tables and metric definitions supporting recurring model evaluation) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 539.03 Tm (readouts.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 524.63 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 524.63 Tm (Reconciled multi source inputs into consistent reporting dimensions so leadership comparisons) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 510.23 Tm (stayed comparable.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 495.83 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 495.83 Tm (Partnered with stakeholders to clarify KPI definitions before publishing summary tables.) Tj ET
+BT /F2 13 Tf 1 0 0 1 28.80 481.13 Tm (Teaching Assistant, Ball State University) Tj ET
+BT /F1 12 Tf 1 0 0 1 463.79 481.13 Tm (Sep 2024 to Dec 2025) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 467.43 Tm (Tech: Streamlit, Python, SQL, Git) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 452.53 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 452.53 Tm (Built and refreshed cohort progress views tracking completion, bottlenecks, and rubric outcomes for) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 438.13 Tm (200+ students.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 423.73 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 423.73 Tm (Gave instructors timely visibility into at risk sections without manual spreadsheet stitching.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 409.33 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 409.33 Tm (Standardized dashboard labels and refresh documentation so new reviewers interpreted metrics) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 394.93 Tm (identically.) Tj ET
+BT /F2 14.5 Tf 1 0 0 1 28.80 376.60 Tm (PROJECTS) Tj ET
+0.75 w 28.8 373.50 m 583.2 373.50 l S
+BT /F2 13 Tf 1 0 0 1 28.80 360.23 Tm (Client Storefront and Office Dashboard) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 346.53 Tm (Tech: Next.js, TypeScript, Node.js, PostgreSQL, REST APIs) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 331.63 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 331.63 Tm (Monitored checkout and payment API webhooks, order status sync, and live operational KPIs for daily) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 317.23 Tm (office review.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 302.83 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 302.83 Tm (Connected storefront activity to an internal performance dashboard for faster revenue and fulfillment) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 288.43 Tm (checks.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 274.03 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 274.03 Tm (Coordinated requirements with stakeholders to keep reporting views aligned with real billing states.) Tj ET
+BT /F2 13 Tf 1 0 0 1 28.80 259.33 Tm (Solar Cost Model) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 245.63 Tm (Tech: Python, Pandas, NumPy, Jupyter) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 230.73 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 230.73 Tm (Maintained comparative cost tables and executive summaries across 36 sites and eight regional) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 216.33 Tm (markets.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 201.93 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 201.93 Tm (Turned raw load and capex inputs into clear decision visuals for policy and planning reviews.) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 187.53 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 187.53 Tm (Documented parameter assumptions so stakeholders could trace every chart back to its source) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 173.13 Tm (inputs.) Tj ET
+BT /F2 14.5 Tf 1 0 0 1 28.80 154.80 Tm (TECHNICAL SKILLS) Tj ET
+0.75 w 28.8 151.70 m 583.2 151.70 l S
+BT /F1 12 Tf 1 0 0 1 28.80 138.73 Tm (Data tools: PostgreSQL, MySQL, Pandas, ETL, Streamlit, Git) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 123.83 Tm (Methods: Regression, Predictive modelling, Causal inference) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 108.93 Tm (Languages: Python, R, Stata, SQL, MATLAB, Bash) Tj ET
+BT /F2 14.5 Tf 1 0 0 1 28.80 90.10 Tm (LEADERSHIP) Tj ET
+0.75 w 28.8 87.00 m 583.2 87.00 l S
+BT /F1 12 Tf 1 0 0 1 28.80 74.03 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 74.03 Tm (Vice President, Computer Science Collective, 2025 to 2026) Tj ET
+BT /F1 12 Tf 1 0 0 1 28.80 59.63 Tm (\225) Tj ET
+BT /F1 12 Tf 1 0 0 1 42.80 59.63 Tm (Member, Cybersecurity Club, 2026) Tj ET
+endstream
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000233 00000 n 
+0000000330 00000 n 
+0000000432 00000 n 
+0000000568 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R /Info 3 0 R >>
+startxref
+6127
+%%EOF
