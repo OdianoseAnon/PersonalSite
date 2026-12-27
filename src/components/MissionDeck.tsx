@@ -3,7 +3,6 @@
 // affordance, so nothing on the card claims a destination that does not exist. The third detail row is
 // labelled for the active role: a research interest on research cards, a plain topic everywhere else.
 
-import type { CSSProperties } from 'react';
 import { uiCopy } from '../copy/uiCopy';
 import { isPendingUrl } from '../cv/links';
 import type { ProjectEntry, RoleId } from '../cv/types';
@@ -20,15 +19,10 @@ export function MissionDeck({ role, projects }: MissionDeckProps) {
 
   return (
     <ol className="deck" data-role={role}>
-      {projects.map((project, index) => {
+      {projects.map((project) => {
         const pending = isPendingUrl(project.url);
         const body = (
           <>
-            {pending ? null : (
-              <span className="mission-top">
-                <span className="mission-status">{uiCopy.deck.live}</span>
-              </span>
-            )}
             <h3 className="mission-name">{project.name}</h3>
             <p className="mission-thesis">{project.thesis}</p>
             <dl className="mission-telemetry">
@@ -51,12 +45,11 @@ export function MissionDeck({ role, projects }: MissionDeckProps) {
                 <ArrowUpRightIcon />
               </span>
             )}
-            <span className="mission-scan" aria-hidden="true" />
           </>
         );
 
         return (
-          <li key={project.id} className="deck-cell" style={{ '--i': index } as CSSProperties}>
+          <li key={project.id} className="deck-cell">
             {pending ? (
               <article className="mission is-pending">{body}</article>
             ) : (

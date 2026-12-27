@@ -50,7 +50,6 @@ export const uiCopy = {
     stateOpen: 'open',
   },
   deck: {
-    live: 'LIVE',
     openAction: 'OPEN PROJECT',
     techLabel: 'TECH',
     outcomeLabel: 'OUTCOME',

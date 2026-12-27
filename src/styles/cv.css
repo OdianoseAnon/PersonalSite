@@ -1181,23 +1181,6 @@ html[data-role='frontend'][data-theme='light'] a.mission:focus-visible::after {
   border-color: var(--accent-2);
 }
 
-.mission-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.mission-status {
-  padding: 2px 6px;
-  background: var(--accent-soft);
-  color: var(--on-surface);
-}
-
 .mission-name {
   margin: 0;
   font-family: var(--font-display);
@@ -1266,35 +1249,6 @@ a.mission:focus-visible .mission-go {
 
 .mission.is-pending {
   cursor: default;
-}
-
-.mission-scan {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 42%;
-  background: linear-gradient(to bottom, color-mix(in srgb, var(--accent) 24%, transparent), transparent);
-  opacity: 0;
-  transform: translateY(-100%);
-  pointer-events: none;
-}
-
-/* Each card carries its deck index as --i so the sweep fires in deck order rather than all at once. */
-a.mission:hover .mission-scan,
-a.mission:focus-visible .mission-scan {
-  opacity: 1;
-  animation: mission-scan 1.6s var(--ease-rise) infinite;
-  animation-delay: calc(var(--i, 0) * 70ms);
-}
-
-@keyframes mission-scan {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(240%);
-  }
 }
 
 /* --- Section jump rail ---------------------------------------------------- */
@@ -1604,8 +1558,7 @@ html[data-takeover] main.cv > :nth-child(7) { animation-delay: 280ms; }
   .topbar,
   .rail,
   .hero-actions,
-  .slot-trigger,
-  .mission-scan {
+  .slot-trigger {
     display: none !important;
   }
 

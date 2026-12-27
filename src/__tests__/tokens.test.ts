@@ -328,5 +328,10 @@ describe('cv.css hygiene', () => {
     const closes = (cvCss.match(/\}/g) ?? []).length;
     expect(opens).toBe(closes);
   });
+
+  it('keeps mission cards free of the scanline sweep and LIVE badge rules', () => {
+    expect(cvCss).not.toMatch(/\.mission-(?:scan|status|top)\b/);
+    expect(cvCss).not.toContain('@keyframes mission-scan');
+  });
 });
 

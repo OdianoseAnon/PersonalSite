@@ -23,6 +23,11 @@ describe('MissionDeck project links', () => {
       expect(anchor, role).toContain(`href="${liveUrl}"`);
       expect(anchor, role).toContain('target="_blank"');
       expect(anchor, role).toContain('rel="noopener noreferrer"');
+      expect(html, role).toContain('OPEN PROJECT');
+      expect(html, role).not.toContain('mission-status');
+      expect(html, role).not.toContain('mission-top');
+      expect(html, role).not.toContain('mission-scan');
+      expect(html, role).not.toContain('>LIVE<');
     }
   });
 
