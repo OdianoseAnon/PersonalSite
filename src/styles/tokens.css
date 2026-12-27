@@ -51,9 +51,9 @@ html[data-role='qa'][data-theme='light'] {
   --accent-soft: #F8DAD5; --focus-ring: #C2181D;
 }
 html[data-role='frontend'][data-theme='light'] {
-  --surface: #EAF3F8; --surface-2: #DCE9F1; --on-surface: #0F2230; --on-surface-muted: #456073;
-  --border: #C2D6E3; --accent: #6A6A08; --accent-2: #2B6CB0; --on-accent: #FFFFFF;
-  --accent-soft: #F4E7C8; --focus-ring: #6A6A08;
+  --surface: #F7F1E6; --surface-2: #EFE6D6; --on-surface: #1E1613; --on-surface-muted: #715E4C;
+  --border: #DCCCB4; --accent: #904929; --accent-2: #12707F; --on-accent: #FFFFFF;
+  --accent-soft: #EEDFC6; --focus-ring: #904929;
 }
 
 /* --- Role palettes: dark --------------------------------------------------- */

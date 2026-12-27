@@ -108,28 +108,42 @@ the fallback. Contrast and accent-hue separation are asserted in `src/__tests__/
 | `support` | `#4A2BE8` | `#B39BFF` | violet |
 | `bi` | `#056B34` | `#3ADF8C` | green |
 | `qa` | `#C2181D` | `#FF5446` | red |
-| `frontend` | `#6A6A08` | `#DFE192` | sky and honey gold |
+| `frontend` | `#904929` | `#DFE192` | river delta umber and turquoise |
 
-The `frontend` pair is the sky and honey palette: honey gold `#6A6A08` on snow blue `#EAF3F8` in the light theme,
-pale gold `#DFE192` on ocean black `#0A141C` in the dark theme, with ocean blue `#2B6CB0` and `#63B3ED` carrying
-the secondary marks. The mode is locked out of the green family outright: no accent or surface may sit in the
-emerald, pine, mint or teal band, which occupies hue 100 to 195, and the accent has to stay at least 60° of hue
-from `bi` (147.6 light, 149.8 dark) and `research` (186.2 light, 185.7 dark) in both themes. That lockout closes
-the blue half of the wheel: cerulean at hue 205 and sky blue at 197 both fall inside the `research` shadow, so the
-sky carries the surfaces and the ocean blue carries `--accent-2`, where the 60° rule does not reach. The warm side
-is measured off its two gold neighbours: `dataquality` runs amber at hue 39.1 light and 38.7 dark and `qa` runs red
-at hue 358.2 light and 4.5 dark, which opens honey from hue 59 upward, and `bi` closes the window at 88. The
-handwritten honey chips `#8C5A1E` at hue 32.7 and `#E5C78B` at hue 40 landed inside that amber (0.8° and 1.3° from
-it), so the accent is the yellow-gold at the top of the honey jar: hue 60.0 light and 61.5 dark, 87.6° and 88.3°
-from `bi`, 126.2° and 124.2° from `research`, and 20.9° and 22.8° from the nearest accent in the theme. The light
-gold sits on the floor of that window on purpose: `#8A6214` at hue 39.7 and `#94680E` at hue 40.3 are 0.6° and 1.2°
-from the `dataquality` amber, so a warmer ochre is only reachable inside the 20° guardrail. Warmth is bought with
-chroma instead of a lighter tone: saturation 0.86 against the 0.75 of the first draft at nearly the same lightness,
-which is what the cream `#F4E7C8` soft tint allows. Contrast holds at 5.08 light and 13.56 dark against its own
-surface, 5.71 and 13.84 against its on-accent, 4.65 and 10.65 against the `--accent-soft` tint that hover states
-paint the accent on, 14.46 and 16.35 for body text, 5.88 and 8.53 for muted text. That hover pair is the ceiling on
-the light gold: the soft tint has to keep 4.5, which stops the accent at 5.08 on the page. Ocean blue carries the
-`--accent-2` slot at 146.7° and 143.7° from the accent, where no hue separation is required.
+The `frontend` pair is the river delta palette. Light mode reads the satellite frame as four registers: the bone
+and sand bars `#F7F1E6` and `#EFE6D6` carry the surfaces with the pale silt `#EEDFC6` as the soft tint, the
+espresso ink `#1E1613` with muted `#715E4C` and sand-tan border `#DCCCB4` anchors the hierarchy, the deep
+umber-bronze bank `#904929` carries the accent, and the controlled turquoise channel `#12707F` carries the
+secondary marks. Dark mode keeps the pale gold `#DFE192` on slate `#0A141C` with the sky cyan `#63B3ED`.
+
+The mode is locked out of the green family outright: no accent or surface may sit in the emerald, pine, mint or
+teal band, which occupies hue 100 to 195, and the accent has to stay at least 60° of hue from `bi` (147.6 light,
+149.8 dark) and `research` (186.2 light, 185.7 dark) in both themes. That lockout is why the delta surface is sand
+rather than the teal-slate of the wallpaper's water: a teal-slate surface would sit inside the band, so the
+turquoise is confined to `--accent-2`, where neither the band nor the 60° rule reaches, and it runs 169.6° off the
+light accent.
+
+The light accent is the umber-bronze, and it is wedged. `qa` red at hue 358.2 and `dataquality` amber at 39.1 own
+the arcs either side of the warm family, so the only light hues that clear both by 20° are the sliver from 18.2 to
+19.1. `#904929` sits at 18.6 inside it, 20.41° from the `qa` red and 20.49° from the `dataquality` amber, 129.01°
+from `bi` and 167.53° from `research`. That margin is thin by construction and the test states it, so any later
+move of the `qa` or `dataquality` light accent has to re-open a window for it. The honey gold at hue 60 that held
+this slot before is gone: on the cool sky surfaces it read as olive, and the sand field is what makes an earth
+accent read as sediment rather than mud.
+
+The supernova chips offered for the light accent do not clear the guardrails. `#C23B22` at hue 9.4 sits 11.1° from
+the `qa` red and `#B8321A` at 9.1 sits 10.9° from it. The flare amber `#D97706` at hue 32.1 sits 7.0° from the
+`dataquality` amber, only 22.8° from the coral it was paired with where the `--accent-2` rule wants 45°, and reads
+3.00:1 on bone, so it cannot carry a text or hover pair either.
+
+Dark mode cannot take an umber at all: `qa` dark at 4.5 and `dataquality` dark at 38.7 pinch the dark warm arc to
+34.2°, which leaves no 20° gap, and the cool half belongs to `bi` and `research`. The pale gold stays at hue 61.5
+with sky cyan at 205.2, and the test asserts that pinch so the exception fails loudly if the dark neighbours ever
+move apart.
+
+Contrast holds at 5.89 light and 13.56 dark against its own surface, 6.62 and 13.84 against its on-accent, 5.05 and
+10.65 against the `--accent-soft` tint that hover states paint the accent on, 15.84 and 16.35 for body text, 5.48
+and 8.53 for muted text, 1.40 and 1.46 for borders, and 5.12 for the turquoise on the bone surface.
 
 The `dataquality` light accent moves from rust brown `#9A5200` at hue 31.9 to amber gold `#8A5A00` at hue 39.1, so
 both themes of the gold mode now hold the same hue as the `#FFB020` dark gold at 38.7. The brighter goldenrods

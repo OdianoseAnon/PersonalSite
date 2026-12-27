@@ -159,15 +159,21 @@ describe('tokens.css palettes', () => {
   });
 });
 
-describe('frontend sky and honey palette', () => {
+describe('frontend river delta palette', () => {
   // The seventh mode must never read as a clone of `bi` or `research`, so its accent stays at least 60 degrees
-  // of hue from both in each theme. Snow-blue surfaces carry the sky and a milk-and-honey gold carries the accent:
-  // the honey window opens at hue 59, twenty degrees above the dataquality amber at 39, and closes at hue 88,
-  // sixty degrees below the bi accent at 147.6. Green, mint, emerald and teal occupy hue 100 to 195, so no
-  // frontend surface may sit there.
+  // of hue from both in each theme. Light mode paints the delta from the satellite frame: pale bone and sand bars
+  // carry the surfaces, a deep umber-bronze bank carries the accent and the turquoise channel sits in
+  // `--accent-2`. The umber is wedged on purpose: `qa` red at 358.2 and `dataquality` amber at 39.1 own the arcs
+  // either side of it, so the only light hue that clears both by 20 degrees is the sliver from 18.2 to 19.1.
+  // Dark mode keeps the pale gold, because the dark warm arc is shut: `qa` dark at 4.5 and `dataquality` dark at
+  // 38.7 leave no 20 degree gap for an umber to sit in, and `bi` and `research` take the cool half. Green, mint,
+  // emerald and teal occupy hue 100 to 195, so no frontend surface may sit there and the turquoise stays secondary.
   const LOCKOUT = ['bi', 'research'] as const;
   const GREEN_BAND = { from: 100, to: 195 };
-  const HONEY_WINDOW = { from: 59, to: 88 };
+  const BANK_WINDOW = { from: 18, to: 19.1 };
+  const NIGHT_GOLD = { from: 59, to: 88 };
+  const CHANNEL_CYAN = { from: 175, to: 210 };
+  const SAND = { from: 25, to: 50 };
 
   it('keeps the frontend accent at least 60 degrees of hue from bi and research', () => {
     for (const theme of THEMES) {
@@ -180,11 +186,33 @@ describe('frontend sky and honey palette', () => {
     }
   });
 
-  it('keeps the frontend accent in the honey window with an ocean secondary at least 45 degrees away', () => {
+  it('wedges the light umber bronze between the qa red and the dataquality amber', () => {
+    const accent = palettes['frontend/light']['--accent'];
+    expect(hue(accent)).toBeGreaterThanOrEqual(BANK_WINDOW.from);
+    expect(hue(accent)).toBeLessThanOrEqual(BANK_WINDOW.to);
+    for (const neighbour of ['qa', 'dataquality']) {
+      expect(
+        hueGap(accent, palettes[`${neighbour}/light`]['--accent']),
+        `${neighbour} light`,
+      ).toBeGreaterThanOrEqual(20);
+    }
+  });
+
+  it('keeps the dark gold because the dark warm arc leaves no room for an umber', () => {
+    const accent = palettes['frontend/dark']['--accent'];
+    expect(hue(accent)).toBeGreaterThanOrEqual(NIGHT_GOLD.from);
+    expect(hue(accent)).toBeLessThanOrEqual(NIGHT_GOLD.to);
+    // The premise of that exception: qa red and dataquality amber pinch the dark warm arc shut.
+    expect(
+      hueGap(palettes['qa/dark']['--accent'], palettes['dataquality/dark']['--accent']),
+    ).toBeLessThan(40);
+  });
+
+  it('runs the turquoise channel at least 45 degrees off the accent in both themes', () => {
     for (const theme of THEMES) {
       const palette = palettes[`frontend/${theme}`];
-      expect(hue(palette['--accent']), theme).toBeGreaterThanOrEqual(HONEY_WINDOW.from);
-      expect(hue(palette['--accent']), theme).toBeLessThanOrEqual(HONEY_WINDOW.to);
+      expect(hue(palette['--accent-2']), theme).toBeGreaterThanOrEqual(CHANNEL_CYAN.from);
+      expect(hue(palette['--accent-2']), theme).toBeLessThanOrEqual(CHANNEL_CYAN.to);
       expect(hueGap(palette['--accent'], palette['--accent-2']), theme).toBeGreaterThanOrEqual(45);
     }
   });
@@ -200,6 +228,34 @@ describe('frontend sky and honey palette', () => {
         ).toBe(true);
       }
     }
+  });
+
+  it('builds the light surfaces from bone and sand rather than a cool wash', () => {
+    const palette = palettes['frontend/light'];
+    for (const name of ['--surface', '--surface-2', '--accent-soft']) {
+      const value = hue(palette[name]);
+      expect(value, `${name} sand`).toBeGreaterThanOrEqual(SAND.from);
+      expect(value, `${name} sand`).toBeLessThanOrEqual(SAND.to);
+    }
+  });
+
+  it('holds the light delta at high contrast instead of a washed-out pastel', () => {
+    const palette = palettes['frontend/light'];
+    expect(contrast(palette['--accent'], palette['--surface']), 'accent/surface').toBeGreaterThanOrEqual(
+      5.5,
+    );
+    expect(
+      contrast(palette['--accent'], palette['--on-accent']),
+      'accent/on-accent',
+    ).toBeGreaterThanOrEqual(6);
+    expect(
+      contrast(palette['--on-surface'], palette['--surface']),
+      'on-surface/surface',
+    ).toBeGreaterThanOrEqual(12);
+    expect(
+      contrast(palette['--on-surface-muted'], palette['--surface']),
+      'muted/surface',
+    ).toBeGreaterThanOrEqual(4.5);
   });
 });
 
