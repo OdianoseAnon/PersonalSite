@@ -52,8 +52,8 @@ html[data-role='qa'][data-theme='light'] {
 }
 html[data-role='frontend'][data-theme='light'] {
   --surface: #FAF4EC; --surface-2: #F2E7D8; --on-surface: #1B120E; --on-surface-muted: #6B5748;
-  --border: #DDCFC0; --accent: #A94010; --accent-2: #9E1B24; --on-accent: #FFFFFF;
-  --accent-soft: #F5E5D8; --focus-ring: #A94010;
+  --border: #DDCFC0; --accent: #B04210; --accent-2: #0A6BA2; --on-accent: #FFFFFF;
+  --accent-soft: #F5E5D8; --focus-ring: #B04210;
 }
 
 /* --- Role palettes: dark --------------------------------------------------- */

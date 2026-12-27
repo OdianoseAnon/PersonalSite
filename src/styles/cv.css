@@ -822,6 +822,17 @@ html.motion [data-reveal].is-in {
   transform-origin: center;
 }
 
+/* Frontend light mode borrows the dark theme's three-colour split: the cerulean secondary tints the emblem card
+   hairline and corner brackets while --accent-2 art marks colour the browser dot, address bar and inner boxes. */
+html[data-role='frontend'][data-theme='light'] .emblem {
+  border-color: color-mix(in srgb, var(--accent-2) 45%, var(--border));
+}
+
+html[data-role='frontend'][data-theme='light'] .emblem::before,
+html[data-role='frontend'][data-theme='light'] .emblem::after {
+  border-color: var(--accent-2);
+}
+
 /* --- Education ------------------------------------------------------------ */
 
 .edu-grid {
@@ -1155,6 +1166,19 @@ a.mission:hover::after,
 a.mission:focus-visible::before,
 a.mission:focus-visible::after {
   opacity: 1;
+}
+
+/* Frontend light mode gives hovered mission cards the cerulean secondary border and corner brackets. */
+html[data-role='frontend'][data-theme='light'] a.mission:hover,
+html[data-role='frontend'][data-theme='light'] a.mission:focus-visible {
+  border-color: var(--accent-2);
+}
+
+html[data-role='frontend'][data-theme='light'] a.mission:hover::before,
+html[data-role='frontend'][data-theme='light'] a.mission:hover::after,
+html[data-role='frontend'][data-theme='light'] a.mission:focus-visible::before,
+html[data-role='frontend'][data-theme='light'] a.mission:focus-visible::after {
+  border-color: var(--accent-2);
 }
 
 .mission-top {

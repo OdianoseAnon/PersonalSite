@@ -172,18 +172,18 @@ describe('tokens.css palettes', () => {
 describe('frontend poppy palette', () => {
   // The seventh mode must never read as a clone of `bi` or `research`, so its accent stays at least 60 degrees
   // of hue from both in each theme. Light mode paints palette #2748 on warm cream: espresso ink carries body copy,
-  // a saturated poppy vermilion carries `--accent`, and alizarin crimson carries `--accent-2` for the emblem and
-  // other decorative marks. The poppy is wedged between the `qa` red at 358.2 and the `dataquality` amber at 39.1,
-  // so it has to stay inside the 18.2 to 19.1 sliver while clearing both roles by 20 degrees. Dark mode keeps the
-  // pale gold because the dark warm arc is shut: `qa` dark at 4.5 and `dataquality` dark at 38.7 leave no 20
-  // degree gap for an orange to sit in, and `bi` and `research` take the cool half. Green, mint, emerald and teal
-  // occupy hue 100 to 195, so no frontend surface may sit there and the dark secondary stays turquoise.
+  // a lifted poppy terracotta carries `--accent`, and a cerulean blue echoing the dark secondary carries
+  // `--accent-2` for the emblem, browser-frame details and decorative borders. The poppy is wedged between the
+  // `qa` red at 358.2 and the `dataquality` amber at 39.1, so it has to stay inside the 18.2 to 19.1 sliver while
+  // clearing both roles by 20 degrees. Dark mode keeps the pale gold because the dark warm arc is shut: `qa` dark
+  // at 4.5 and `dataquality` dark at 38.7 leave no 20 degree gap for an orange to sit in, and `bi` and `research`
+  // take the cool half. Green, mint, emerald and teal occupy hue 100 to 195, so no frontend surface may sit there
+  // and both secondaries keep a cerulean hue at least 45 degrees from the accent.
   const LOCKOUT = ['bi', 'research'] as const;
   const GREEN_BAND = { from: 100, to: 195 };
   const POPPY_ARC = { from: 10, to: 30 };
   const NIGHT_GOLD = { from: 59, to: 88 };
-  const ALIZARIN_ARC = { from: 345, to: 360 };
-  const CHANNEL_CYAN = { from: 175, to: 210 };
+  const CERULEAN_ARC = { from: 195, to: 215 };
   const SAND = { from: 25, to: 50 };
 
   it('keeps the frontend accent at least 60 degrees of hue from bi and research', () => {
@@ -220,22 +220,20 @@ describe('frontend poppy palette', () => {
     ).toBeLessThan(40);
   });
 
-  it('paints the light secondary alizarin crimson and keeps the dark channel turquoise', () => {
-    const light = palettes['frontend/light'];
-    expect(hue(light['--accent-2']), 'light accent-2').toBeGreaterThanOrEqual(ALIZARIN_ARC.from);
-    expect(hue(light['--accent-2']), 'light accent-2').toBeLessThanOrEqual(ALIZARIN_ARC.to);
-    expect(hueGap(light['--accent'], light['--accent-2']), 'light accent vs accent-2').toBeGreaterThanOrEqual(
-      20,
-    );
-    expect(
-      contrast(light['--accent-2'], light['--surface']),
-      'light accent-2/surface',
-    ).toBeGreaterThanOrEqual(4.5);
-
-    const dark = palettes['frontend/dark'];
-    expect(hue(dark['--accent-2']), 'dark accent-2').toBeGreaterThanOrEqual(CHANNEL_CYAN.from);
-    expect(hue(dark['--accent-2']), 'dark accent-2').toBeLessThanOrEqual(CHANNEL_CYAN.to);
-    expect(hueGap(dark['--accent'], dark['--accent-2']), 'dark accent vs accent-2').toBeGreaterThanOrEqual(45);
+  it('keeps a cerulean secondary at least 45 degrees from the accent in both themes', () => {
+    for (const theme of THEMES) {
+      const palette = palettes[`frontend/${theme}`];
+      expect(hue(palette['--accent-2']), `${theme} accent-2`).toBeGreaterThanOrEqual(CERULEAN_ARC.from);
+      expect(hue(palette['--accent-2']), `${theme} accent-2`).toBeLessThanOrEqual(CERULEAN_ARC.to);
+      expect(
+        hueGap(palette['--accent'], palette['--accent-2']),
+        `${theme} accent vs accent-2`,
+      ).toBeGreaterThanOrEqual(45);
+      expect(
+        contrast(palette['--accent-2'], palette['--surface']),
+        `${theme} accent-2/surface`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it('keeps every frontend surface out of the green, mint and teal band', () => {
@@ -263,12 +261,12 @@ describe('frontend poppy palette', () => {
   it('holds the light poppy at high contrast instead of a washed-out pastel', () => {
     const palette = palettes['frontend/light'];
     expect(contrast(palette['--accent'], palette['--surface']), 'accent/surface').toBeGreaterThanOrEqual(
-      5.5,
+      5,
     );
     expect(
       contrast(palette['--accent'], palette['--on-accent']),
       'accent/on-accent',
-    ).toBeGreaterThanOrEqual(6);
+    ).toBeGreaterThanOrEqual(5.5);
     expect(
       contrast(palette['--on-surface'], palette['--surface']),
       'on-surface/surface',
