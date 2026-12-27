@@ -154,11 +154,15 @@ describe('tokens.css palettes', () => {
   });
 });
 
-describe('frontend blossom palette', () => {
+describe('frontend sky and honey palette', () => {
   // The seventh mode must never read as a clone of `bi` or `research`, so its accent stays at least 60 degrees
-  // of hue from both in each theme, and no frontend surface may sit in the green, mint or teal band.
+  // of hue from both in each theme. Snow-blue surfaces carry the sky and a milk-and-honey gold carries the accent:
+  // the honey window opens at hue 59, twenty degrees above the dataquality amber at 39, and closes at hue 88,
+  // sixty degrees below the bi accent at 147.6. Green, mint, emerald and teal occupy hue 100 to 195, so no
+  // frontend surface may sit there.
   const LOCKOUT = ['bi', 'research'] as const;
-  const GREEN_BAND = { from: 90, to: 250 };
+  const GREEN_BAND = { from: 100, to: 195 };
+  const HONEY_WINDOW = { from: 59, to: 88 };
 
   it('keeps the frontend accent at least 60 degrees of hue from bi and research', () => {
     for (const theme of THEMES) {
@@ -171,11 +175,11 @@ describe('frontend blossom palette', () => {
     }
   });
 
-  it('keeps the frontend accent in the blossom window with a secondary at least 45 degrees away', () => {
+  it('keeps the frontend accent in the honey window with an ocean secondary at least 45 degrees away', () => {
     for (const theme of THEMES) {
       const palette = palettes[`frontend/${theme}`];
-      expect(hue(palette['--accent']), theme).toBeGreaterThanOrEqual(300);
-      expect(hue(palette['--accent']), theme).toBeLessThanOrEqual(340);
+      expect(hue(palette['--accent']), theme).toBeGreaterThanOrEqual(HONEY_WINDOW.from);
+      expect(hue(palette['--accent']), theme).toBeLessThanOrEqual(HONEY_WINDOW.to);
       expect(hueGap(palette['--accent'], palette['--accent-2']), theme).toBeGreaterThanOrEqual(45);
     }
   });
@@ -190,6 +194,27 @@ describe('frontend blossom palette', () => {
           `${theme} ${name} hue ${value.toFixed(1)}`,
         ).toBe(true);
       }
+    }
+  });
+});
+
+describe('bi surface and dataquality gold alignment', () => {
+  // `bi` owns the green family, so its dark surface is green tinted while the accent keeps its emerald hue.
+  // `dataquality` owns gold, so the light accent holds the hue of the amber the dark palette already runs.
+  it('keeps the bi accent emerald while its dark surface turns green tinted', () => {
+    const palette = palettes['bi/dark'];
+    expect(hue(palette['--accent'])).toBeGreaterThanOrEqual(140);
+    expect(hue(palette['--accent'])).toBeLessThanOrEqual(160);
+    expect(hue(palette['--surface'])).toBeGreaterThanOrEqual(100);
+    expect(hue(palette['--surface'])).toBeLessThanOrEqual(160);
+  });
+
+  it('holds the dataquality light gold within 8 degrees of its dark gold', () => {
+    for (const name of ['--accent', '--focus-ring']) {
+      expect(
+        hueGap(palettes['dataquality/light'][name], palettes['dataquality/dark'][name]),
+        name,
+      ).toBeLessThanOrEqual(8);
     }
   });
 });

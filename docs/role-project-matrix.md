@@ -104,24 +104,37 @@ the fallback. Contrast and accent-hue separation are asserted in `src/__tests__/
 | --- | --- | --- | --- |
 | `research` | `#00606B` | `#3FD8E8` | teal |
 | `data` | `#1038F0` | `#7C9BFF` | blue |
-| `dataquality` | `#9A5200` | `#FFB020` | amber |
+| `dataquality` | `#8A5A00` | `#FFB020` | amber |
 | `support` | `#4A2BE8` | `#B39BFF` | violet |
 | `bi` | `#056B34` | `#3ADF8C` | green |
 | `qa` | `#C2181D` | `#FF5446` | red |
-| `frontend` | `#A8327E` | `#F27BC6` | spring blossom rose |
+| `frontend` | `#62670F` | `#DFE192` | sky and honey gold |
 
-The `frontend` pair is the spring blossom palette: rose `#A8327E` on warm stone `#FBF6F1` in the light theme,
-bright blossom `#F27BC6` on warm plum black `#150F12` in the dark theme, with apricot `#B45225` and `#EFA36B`
-carrying the secondary marks. The mode is locked out of the green family outright: no accent or surface may
-sit in the emerald, pine, mint or teal band, and the accent has to stay at least 60° of hue from `bi`
-(147.6 light, 149.8 dark) and `research` (186.2 light, 185.7 dark) in both themes. That lockout rules out the
-other spring directions as well: cerulean sits in the `research` shadow at hue 205 and sky blue at 197, while
-coral at hue 16 and apricot at hue 25 fall inside the 20° guardrail around `qa` (358.2 light, 4.5 dark) and
-`dataquality` (31.9 light, 38.7 dark). Blossom rose is the one spring hue both guardrails leave open: hue 321.4
-light and 322.2 dark, 173.7° and 172.4° from `bi`, 135.2° and 136.5° from `research`, and 36.9° and 42.4° from
-the nearest accent in the theme. Contrast holds at 5.71 light and 7.60 dark against its own surface, 6.14 and
-7.77 against its on-accent, 16.42 and 16.35 for body text, 7.68 and 8.47 for muted text. Apricot carries the
-`--accent-2` slot at 57.5° and 63.3° from the accent, where no hue separation is required.
+The `frontend` pair is the sky and honey palette: honey gold `#62670F` on snow blue `#EAF3F8` in the light theme,
+pale gold `#DFE192` on ocean black `#0A141C` in the dark theme, with ocean blue `#2B6CB0` and `#63B3ED` carrying
+the secondary marks. The mode is locked out of the green family outright: no accent or surface may sit in the
+emerald, pine, mint or teal band, which occupies hue 100 to 195, and the accent has to stay at least 60° of hue
+from `bi` (147.6 light, 149.8 dark) and `research` (186.2 light, 185.7 dark) in both themes. That lockout closes
+the blue half of the wheel: cerulean at hue 205 and sky blue at 197 both fall inside the `research` shadow, so the
+sky carries the surfaces and the ocean blue carries `--accent-2`, where the 60° rule does not reach. The warm side
+is measured off its two gold neighbours: `dataquality` runs amber at hue 39.1 light and 38.7 dark and `qa` runs red
+at hue 358.2 light and 4.5 dark, which opens honey from hue 59 upward, and `bi` closes the window at 88. The
+handwritten honey chips `#8C5A1E` at hue 32.7 and `#E5C78B` at hue 40 landed inside that amber (0.8° and 1.3° from
+it), so the accent is the yellow-gold at the top of the honey jar: hue 63.4 light and 61.5 dark, 84.2° and 88.3°
+from `bi`, 122.8° and 124.2° from `research`, and 24.5° and 22.8° from the nearest accent in the theme. Contrast
+holds at 5.39 light and 13.56 dark against its own surface, 5.82 and 13.84 against its on-accent, 14.46 and 16.35
+for body text, 5.88 and 8.53 for muted text. Ocean blue carries the `--accent-2` slot at 146.7° and 143.7° from
+the accent, where no hue separation is required.
+
+The `dataquality` light accent moves from rust brown `#9A5200` at hue 31.9 to amber gold `#8A5A00` at hue 39.1, so
+both themes of the gold mode now hold the same hue as the `#FFB020` dark gold at 38.7. The brighter goldenrods
+offered for the pass do not clear the 4.5 floor on the light surface: `#B47B00` reads 3.20 and `#9A6700` reads
+4.24, so the light gold stops at 5.24 with `#FFFFFF` on-accent at 5.93.
+
+`bi` keeps its emerald accents and takes the green tinted dark surface set: `#0B120D`,
+`#121B14`, border `#253528`, muted `#9EB29F` and soft `#122A19`, at 10.95 accent on surface, 10.88 against
+on-accent, 16.78 body text, 8.42 muted and 1.46 border. `tokens.test.ts` pins the hue of that dark surface inside
+the green band and pins the two `dataquality` golds within 8° of each other.
 
 ## 6. External URLs: verified targets and pending ones
 
