@@ -108,9 +108,9 @@ the fallback. Contrast and accent-hue separation are asserted in `src/__tests__/
 | `support` | `#4A2BE8` | `#B39BFF` | violet |
 | `bi` | `#056B34` | `#3ADF8C` | green |
 | `qa` | `#C2181D` | `#FF5446` | red |
-| `frontend` | `#62670F` | `#DFE192` | sky and honey gold |
+| `frontend` | `#6A6A08` | `#DFE192` | sky and honey gold |
 
-The `frontend` pair is the sky and honey palette: honey gold `#62670F` on snow blue `#EAF3F8` in the light theme,
+The `frontend` pair is the sky and honey palette: honey gold `#6A6A08` on snow blue `#EAF3F8` in the light theme,
 pale gold `#DFE192` on ocean black `#0A141C` in the dark theme, with ocean blue `#2B6CB0` and `#63B3ED` carrying
 the secondary marks. The mode is locked out of the green family outright: no accent or surface may sit in the
 emerald, pine, mint or teal band, which occupies hue 100 to 195, and the accent has to stay at least 60° of hue
@@ -120,11 +120,16 @@ sky carries the surfaces and the ocean blue carries `--accent-2`, where the 60°
 is measured off its two gold neighbours: `dataquality` runs amber at hue 39.1 light and 38.7 dark and `qa` runs red
 at hue 358.2 light and 4.5 dark, which opens honey from hue 59 upward, and `bi` closes the window at 88. The
 handwritten honey chips `#8C5A1E` at hue 32.7 and `#E5C78B` at hue 40 landed inside that amber (0.8° and 1.3° from
-it), so the accent is the yellow-gold at the top of the honey jar: hue 63.4 light and 61.5 dark, 84.2° and 88.3°
-from `bi`, 122.8° and 124.2° from `research`, and 24.5° and 22.8° from the nearest accent in the theme. Contrast
-holds at 5.39 light and 13.56 dark against its own surface, 5.82 and 13.84 against its on-accent, 14.46 and 16.35
-for body text, 5.88 and 8.53 for muted text. Ocean blue carries the `--accent-2` slot at 146.7° and 143.7° from
-the accent, where no hue separation is required.
+it), so the accent is the yellow-gold at the top of the honey jar: hue 60.0 light and 61.5 dark, 87.6° and 88.3°
+from `bi`, 126.2° and 124.2° from `research`, and 20.9° and 22.8° from the nearest accent in the theme. The light
+gold sits on the floor of that window on purpose: `#8A6214` at hue 39.7 and `#94680E` at hue 40.3 are 0.6° and 1.2°
+from the `dataquality` amber, so a warmer ochre is only reachable inside the 20° guardrail. Warmth is bought with
+chroma instead of a lighter tone: saturation 0.86 against the 0.75 of the first draft at nearly the same lightness,
+which is what the cream `#F4E7C8` soft tint allows. Contrast holds at 5.08 light and 13.56 dark against its own
+surface, 5.71 and 13.84 against its on-accent, 4.65 and 10.65 against the `--accent-soft` tint that hover states
+paint the accent on, 14.46 and 16.35 for body text, 5.88 and 8.53 for muted text. That hover pair is the ceiling on
+the light gold: the soft tint has to keep 4.5, which stops the accent at 5.08 on the page. Ocean blue carries the
+`--accent-2` slot at 146.7° and 143.7° from the accent, where no hue separation is required.
 
 The `dataquality` light accent moves from rust brown `#9A5200` at hue 31.9 to amber gold `#8A5A00` at hue 39.1, so
 both themes of the gold mode now hold the same hue as the `#FFB020` dark gold at 38.7. The brighter goldenrods

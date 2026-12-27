@@ -121,6 +121,11 @@ describe('tokens.css palettes', () => {
         contrast(palette['--on-surface'], palette['--accent-soft']),
         `${key} on-surface/accent-soft`,
       ).toBeGreaterThanOrEqual(4.5);
+      // Hover states paint the accent on the soft tint, so that pair holds AA as well.
+      expect(
+        contrast(palette['--accent'], palette['--accent-soft']),
+        `${key} accent/accent-soft`,
+      ).toBeGreaterThanOrEqual(4.5);
       expect(
         contrast(palette['--focus-ring'], palette['--surface']),
         `${key} focus-ring/surface`,
