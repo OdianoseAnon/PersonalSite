@@ -108,18 +108,20 @@ the fallback. Contrast and accent-hue separation are asserted in `src/__tests__/
 | `support` | `#4A2BE8` | `#B39BFF` | violet |
 | `bi` | `#056B34` | `#3ADF8C` | green |
 | `qa` | `#C2181D` | `#FF5446` | red |
-| `frontend` | `#0D7414` | `#56D95E` | spring green |
+| `frontend` | `#A8327E` | `#F27BC6` | spring blossom rose |
 
-The `frontend` pair is the spring palette: spring leaf green `#0D7414` on light green paper `#F5F9F0` in the
-light theme, bright spring green `#56D95E` on near black green `#0B120D` in the dark theme, with blossom pinks
-`#A63D6B` and `#F09ABF` carrying the secondary marks. The guardrail that keeps every accent at least 20° of hue
-from every other accent in the same theme leaves the seventh mode one green window to live in: above `bi`
-(hue 147.6 light, 149.8 dark) and below `research` (186.2 light, 185.7 dark). The four greens and teals that
-were offered for this pass do not fit that window: `#15803D` sits 5.2° from `bi` in the light theme, `#4ADE80`
-7.9° and `#34D399` 8.3° in the dark theme, and teal `#0F766E` sits 10.8° from `research`. The spring leaf pair
-that does fit lands at hue 124.1 light and 123.7 dark, 23.6° and 26.2° from the nearest accent, at 5.59 and
-10.38 contrast against its own surface and 5.96 and 10.34 against its on-accent. Blossom carries the
-`--accent-2` slot, where no hue separation is required.
+The `frontend` pair is the spring blossom palette: rose `#A8327E` on warm stone `#FBF6F1` in the light theme,
+bright blossom `#F27BC6` on warm plum black `#150F12` in the dark theme, with apricot `#B45225` and `#EFA36B`
+carrying the secondary marks. The mode is locked out of the green family outright: no accent or surface may
+sit in the emerald, pine, mint or teal band, and the accent has to stay at least 60° of hue from `bi`
+(147.6 light, 149.8 dark) and `research` (186.2 light, 185.7 dark) in both themes. That lockout rules out the
+other spring directions as well: cerulean sits in the `research` shadow at hue 205 and sky blue at 197, while
+coral at hue 16 and apricot at hue 25 fall inside the 20° guardrail around `qa` (358.2 light, 4.5 dark) and
+`dataquality` (31.9 light, 38.7 dark). Blossom rose is the one spring hue both guardrails leave open: hue 321.4
+light and 322.2 dark, 173.7° and 172.4° from `bi`, 135.2° and 136.5° from `research`, and 36.9° and 42.4° from
+the nearest accent in the theme. Contrast holds at 5.71 light and 7.60 dark against its own surface, 6.14 and
+7.77 against its on-accent, 16.42 and 16.35 for body text, 7.68 and 8.47 for muted text. Apricot carries the
+`--accent-2` slot at 57.5° and 63.3° from the accent, where no hue separation is required.
 
 ## 6. External URLs: verified targets and pending ones
 

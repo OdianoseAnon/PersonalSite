@@ -70,6 +70,12 @@ function huesByTheme(theme: (typeof THEMES)[number]): Record<string, number> {
   );
 }
 
+/** Shortest arc between two hues, so 350 and 10 read as 20 degrees apart. */
+function hueGap(one: string, other: string): number {
+  const gap = Math.abs(hue(one) - hue(other));
+  return gap > 180 ? 360 - gap : gap;
+}
+
 describe('tokens.css palettes', () => {
   it('declares exactly fourteen role/theme palettes', () => {
     const expected = ROLES.flatMap((role) => THEMES.map((theme) => `${role}/${theme}`)).sort();
@@ -148,22 +154,43 @@ describe('tokens.css palettes', () => {
   });
 });
 
-describe('frontend spring palette', () => {
-  // The seventh mode lives in the only green window the guardrail leaves open: above the pine green of `bi`
-  // (hue 147.6 light, 149.8 dark) and clear of the teal of `research` (186.2 / 185.7), because the emerald and
-  // mint greens offered for this pass sit within 9 degrees of `bi` and the teal within 11 of `research`. A
-  // blossom secondary carries no accent duty.
-  it('keeps the frontend accent in the spring leaf window with a blossom secondary', () => {
-    const light = palettes['frontend/light'];
-    const dark = palettes['frontend/dark'];
-    expect(hue(light['--accent'])).toBeGreaterThanOrEqual(118);
-    expect(hue(light['--accent'])).toBeLessThanOrEqual(127);
-    expect(hue(dark['--accent'])).toBeGreaterThanOrEqual(118);
-    expect(hue(dark['--accent'])).toBeLessThanOrEqual(129);
-    expect(hue(light['--accent-2'])).toBeGreaterThanOrEqual(325);
-    expect(hue(light['--accent-2'])).toBeLessThanOrEqual(345);
-    expect(hue(dark['--accent-2'])).toBeGreaterThanOrEqual(325);
-    expect(hue(dark['--accent-2'])).toBeLessThanOrEqual(345);
+describe('frontend blossom palette', () => {
+  // The seventh mode must never read as a clone of `bi` or `research`, so its accent stays at least 60 degrees
+  // of hue from both in each theme, and no frontend surface may sit in the green, mint or teal band.
+  const LOCKOUT = ['bi', 'research'] as const;
+  const GREEN_BAND = { from: 90, to: 250 };
+
+  it('keeps the frontend accent at least 60 degrees of hue from bi and research', () => {
+    for (const theme of THEMES) {
+      for (const role of LOCKOUT) {
+        expect(
+          hueGap(palettes[`frontend/${theme}`]['--accent'], palettes[`${role}/${theme}`]['--accent']),
+          `${theme} frontend vs ${role}`,
+        ).toBeGreaterThanOrEqual(60);
+      }
+    }
+  });
+
+  it('keeps the frontend accent in the blossom window with a secondary at least 45 degrees away', () => {
+    for (const theme of THEMES) {
+      const palette = palettes[`frontend/${theme}`];
+      expect(hue(palette['--accent']), theme).toBeGreaterThanOrEqual(300);
+      expect(hue(palette['--accent']), theme).toBeLessThanOrEqual(340);
+      expect(hueGap(palette['--accent'], palette['--accent-2']), theme).toBeGreaterThanOrEqual(45);
+    }
+  });
+
+  it('keeps every frontend surface out of the green, mint and teal band', () => {
+    for (const theme of THEMES) {
+      const palette = palettes[`frontend/${theme}`];
+      for (const name of ['--surface', '--surface-2', '--accent-soft']) {
+        const value = hue(palette[name]);
+        expect(
+          value < GREEN_BAND.from || value > GREEN_BAND.to,
+          `${theme} ${name} hue ${value.toFixed(1)}`,
+        ).toBe(true);
+      }
+    }
   });
 });
 

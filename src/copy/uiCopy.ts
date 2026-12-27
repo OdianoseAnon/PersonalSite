@@ -74,7 +74,8 @@ export const uiCopy = {
     publicationsMeta: 'Peer reviewed papers and working papers',
     readPaper: 'Read the paper',
     skills: 'Technical skills',
-    about: 'About',
+    /** Closing band heading, worded the same for all seven modes. */
+    about: 'About Me',
     railLabel: 'CV sections',
   },
 } as const;
